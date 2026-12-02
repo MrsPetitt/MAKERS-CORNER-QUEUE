@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Maker's Corner Queue • Mrs. P's Classroom</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -285,8 +287,8 @@
               </label>
               <div class="flex items-center gap-1">
                 <button type="button" onclick="toggleEditMaterialChip('PLA')" class="px-2 py-0.5 rounded-md bg-white border border-slate-300 hover:border-indigo-500 text-[10px] font-bold text-slate-700">+ PLA</button>
-                <button type="button" onclick="toggleEditMaterialChip('PETG')" class="px-2 py-0.5 rounded-md bg-white border border-slate-300 hover:border-indigo-500 text-[10px] font-bold text-slate-700">+ PETG</button>
                 <button type="button" onclick="toggleEditMaterialChip('ABS')" class="px-2 py-0.5 rounded-md bg-white border border-slate-300 hover:border-indigo-500 text-[10px] font-bold text-slate-700">+ ABS</button>
+                <button type="button" onclick="toggleEditMaterialChip('PETG')" class="px-2 py-0.5 rounded-md bg-white border border-slate-300 hover:border-indigo-500 text-[10px] font-bold text-slate-700">+ PETG</button>
                 <button type="button" onclick="toggleEditMaterialChip('TPU')" class="px-2 py-0.5 rounded-md bg-white border border-slate-300 hover:border-indigo-500 text-[10px] font-bold text-slate-700">+ TPU</button>
               </div>
             </div>
@@ -349,6 +351,34 @@
           </button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Job File Preview Modal -->
+  <div id="preview-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4" onclick="if (event.target === this) closePreviewModal()">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-xl w-full overflow-hidden panel-fade">
+      <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between gap-3 bg-slate-50">
+        <div class="min-w-0">
+          <h3 id="preview-modal-title" class="text-sm font-extrabold text-slate-900 truncate">Job File Preview</h3>
+          <p id="preview-modal-subtitle" class="text-xs text-slate-500 truncate">3D Print Preview</p>
+        </div>
+        <button type="button" onclick="closePreviewModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="p-5 bg-slate-900 flex items-center justify-center">
+        <img id="preview-modal-img" src="" alt="3D Job Preview" class="max-h-[420px] max-w-full rounded-xl object-contain shadow-lg border border-slate-700" />
+      </div>
+      <div class="px-5 py-3 bg-white border-t border-slate-200 flex items-center justify-between gap-2">
+        <span id="preview-modal-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+          Model Preview
+        </span>
+        <button type="button" onclick="closePreviewModal()" class="px-4 py-1.5 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white transition">
+          Close
+        </button>
+      </div>
     </div>
   </div>
 
@@ -511,7 +541,7 @@
                   </div>
                   <div>
                     <div class="font-extrabold text-slate-900 text-base">3D printing</div>
-                    <p class="text-xs text-slate-500 mt-0.5">H2D, P1S, or Flashforge • Upload sliced 3D file &amp; select filament</p>
+                    <p class="text-xs text-slate-500 mt-0.5">H2D, P1S, or Flashforge AD5X (TPU only) • Upload sliced 3D file &amp; select filament</p>
                   </div>
                 </button>
 
@@ -529,7 +559,7 @@
                   </div>
                   <div>
                     <div class="font-extrabold text-slate-900 text-base">Laser cutting</div>
-                    <p class="text-xs text-slate-500 mt-0.5">XTOOL or H2D • Required safety rules &amp; fire procedure review</p>
+                    <p class="text-xs text-slate-500 mt-0.5">XTOOL or H2D laser mode • Safety procedures &amp; material details required</p>
                   </div>
                 </button>
               </div>
@@ -584,12 +614,16 @@
                 </button>
                 <button
                   type="button"
-                  data-machine="Flashforge"
-                  onclick="selectMachine('Flashforge')"
+                  data-machine="Flashforge AD5X"
+                  onclick="selectMachine('Flashforge AD5X')"
                   class="machine-option-btn rounded-xl border-2 border-slate-200 p-3.5 text-left hover:border-indigo-400 transition"
                 >
-                  <div class="font-extrabold text-slate-900 text-sm">Flashforge</div>
-                  <div class="text-[11px] text-slate-500 mt-0.5">Single Extruder</div>
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="font-extrabold text-slate-900 text-sm">Flashforge AD5X</span>
+                  </div>
+                  <div class="inline-flex items-center mt-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300">
+                    TPU only
+                  </div>
                 </button>
               </div>
 
@@ -659,11 +693,11 @@
                   </span>
                 </div>
                 <div class="flex flex-wrap gap-2">
-                  <button type="button" data-mat="ABS" onclick="toggleMaterialChip('ABS')" class="mat-chip px-3.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-100 transition flex items-center gap-1.5">
-                    <span class="mat-check hidden">✓</span> ABS
-                  </button>
                   <button type="button" data-mat="PLA" onclick="toggleMaterialChip('PLA')" class="mat-chip px-3.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-100 transition flex items-center gap-1.5">
                     <span class="mat-check hidden">✓</span> PLA
+                  </button>
+                  <button type="button" data-mat="ABS" onclick="toggleMaterialChip('ABS')" class="mat-chip px-3.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-100 transition flex items-center gap-1.5">
+                    <span class="mat-check hidden">✓</span> ABS
                   </button>
                   <button type="button" data-mat="PETG" onclick="toggleMaterialChip('PETG')" class="mat-chip px-3.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-100 transition flex items-center gap-1.5">
                     <span class="mat-check hidden">✓</span> PETG
@@ -675,6 +709,19 @@
                     + Other...
                   </button>
                 </div>
+
+                <!-- AMS Slot Order Reference Note -->
+                <div class="rounded-xl bg-indigo-50/70 border border-indigo-200 px-3.5 py-2 text-xs text-indigo-950 flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <span class="font-extrabold text-indigo-800">AMS Slot Order (1–4):</span>
+                  <span class="font-semibold">1: PLA</span>
+                  <span class="text-indigo-300">•</span>
+                  <span class="font-semibold">2: ABS</span>
+                  <span class="text-indigo-300">•</span>
+                  <span class="font-semibold">3: PETG</span>
+                  <span class="text-indigo-300">•</span>
+                  <span class="font-semibold">4: MISC</span>
+                </div>
+
                 <input
                   id="filament-input"
                   type="text"
@@ -718,13 +765,13 @@
               <label for="description-input" class="block text-sm font-bold text-slate-800">
                 Write a short description of your project. <span class="text-rose-600">*</span>
               </label>
-              <p class="text-xs text-slate-500">
-                Include details Mrs. P will need to start your print like filament color.
+              <p id="description-subtitle" class="text-xs text-slate-500">
+                Include details needed to start your print such as filament color, nozzle size, etc.
               </p>
               <textarea
                 id="description-input"
                 rows="3"
-                placeholder="e.g., Robot intake mount — Black PLA in Slot 1, White PETG in Slot 2..."
+                placeholder="e.g., Robot intake mount — Black PLA (Slot 1), 0.4mm nozzle..."
                 class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
               ></textarea>
               <p id="error-description" class="hidden text-xs font-semibold text-rose-600">
@@ -783,16 +830,16 @@
                 </span>
               </div>
 
-              <!-- Dropzone -->
+              <!-- Drag & Drop Upload Box -->
               <div
                 id="file-dropzone"
                 onclick="document.getElementById('print-file-input').click()"
-                class="cursor-pointer rounded-2xl border-2 border-dashed border-slate-300 hover:border-indigo-500 bg-slate-50 hover:bg-indigo-50/40 p-6 text-center transition"
+                class="cursor-pointer rounded-2xl border-2 border-dashed border-slate-300 hover:border-indigo-400 bg-slate-50/70 hover:bg-indigo-50/30 p-5 text-center transition"
               >
                 <input
                   id="print-file-input"
                   type="file"
-                  accept=".3mf,.gcode,.stl,.obj,.step,.stp"
+                  accept=".3mf,.gcode,.gco,.gc,.stl,.obj"
                   onchange="handleFileSelect(event)"
                   class="hidden"
                 />
@@ -803,29 +850,54 @@
                       <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
                     </svg>
                   </div>
-                  <p class="text-sm font-bold text-slate-800">Click to upload or drag &amp; drop your sliced 3D file</p>
-                  <p class="text-xs text-slate-500">Supports .3mf, .gcode, .stl, .obj, .step (Max 50 MB)</p>
+                  <p class="text-xs sm:text-sm font-bold text-slate-800">Click to attach or drag &amp; drop your 3D file</p>
+                  <p class="text-[11px] text-slate-500">Supports .3mf, .gcode, .stl, .obj (up to 50 MB) • Auto-generates job preview</p>
                 </div>
 
-                <div id="file-selected-state" class="hidden flex items-center justify-between gap-3 bg-white border border-indigo-200 rounded-xl p-3 text-left">
-                  <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-9 h-9 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0">
-                      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                      </svg>
+                <div id="file-selected-state" class="hidden space-y-3 text-left">
+                  <div class="flex items-center justify-between gap-3 bg-white border border-indigo-200 rounded-xl p-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <div class="w-9 h-9 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                      </div>
+                      <div class="min-w-0">
+                        <p id="uploaded-file-name" class="text-sm font-bold text-slate-900 truncate">model.3mf</p>
+                        <p id="uploaded-file-size" class="text-xs text-slate-500">1.2 MB</p>
+                      </div>
                     </div>
-                    <div class="min-w-0">
-                      <p id="uploaded-file-name" class="text-sm font-bold text-slate-900 truncate">model.3mf</p>
-                      <p id="uploaded-file-size" class="text-xs text-slate-500">1.2 MB</p>
+                    <button
+                      type="button"
+                      onclick="removeUploadedFile(event)"
+                      class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-rose-600 hover:bg-rose-50 shrink-0"
+                    >
+                      Remove
+                    </button>
+                  </div>
+
+                  <!-- Live File Preview Box -->
+                  <div id="upload-preview-wrapper" class="hidden rounded-xl bg-slate-900 border border-slate-700 p-3 flex flex-col sm:flex-row items-center gap-3" onclick="event.stopPropagation()">
+                    <button
+                      type="button"
+                      onclick="openCurrentFormPreview(event)"
+                      class="relative group rounded-lg overflow-hidden border border-slate-700 bg-slate-950 shrink-0"
+                      title="Click to enlarge preview"
+                    >
+                      <img id="upload-preview-img" src="" alt="Job preview" class="w-36 h-28 object-contain" />
+                      <span class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-slate-950/80 text-[10px] font-bold text-white opacity-90 group-hover:bg-indigo-600 transition">
+                        Zoom
+                      </span>
+                    </button>
+                    <div class="space-y-1 text-center sm:text-left">
+                      <span id="upload-preview-badge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                        Job Preview Ready
+                      </span>
+                      <p class="text-xs font-bold text-white">Preview generated from your attached file</p>
+                      <p class="text-[11px] text-slate-400">This thumbnail will appear on the Live Queue and Submissions Tracker.</p>
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    onclick="removeUploadedFile(event)"
-                    class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-rose-600 hover:bg-rose-50 shrink-0"
-                  >
-                    Remove
-                  </button>
+                  <div id="upload-preview-status" class="hidden text-[11px] font-semibold text-slate-500 px-1"></div>
                 </div>
               </div>
             </div>
@@ -903,7 +975,7 @@
               <h3 class="text-sm font-extrabold text-slate-900">Safety Procedures &amp; Rules</h3>
               <ul class="list-disc pl-5 space-y-1.5 text-xs text-slate-700 font-medium">
                 <li>After every single job, clean out the build plate and pan.</li>
-                <li>If you have not used the laser cutter, ask for help and do not start a cut alone.</li>
+                <li>If you have not used the laser cutter, ask Ben or Seth for help and do not start a cut alone.</li>
                 <li>If you are unsure of any settings, ask for help and do not start a cut alone.</li>
                 <li>Leave the door shut while it is working; the laser will damage your eyes!</li>
                 <li>Turn off the machine before you walk away!</li>
@@ -1034,7 +1106,7 @@
       </section>
 
       <!-- RIGHT COLUMN: LIVE CLASSROOM QUEUE (DARK THEME, 5 cols) -->
-      <section class="lg:col-span-5 bg-slate-900 text-slate-100 rounded-2xl border border-slate-800 shadow-xl overflow-hidden flex flex-col">
+      <section id="live-queue-section" class="lg:col-span-5 bg-slate-900 text-slate-100 rounded-2xl border border-slate-800 shadow-xl overflow-hidden flex flex-col">
         <!-- Dark Header & Role Buttons -->
         <div class="p-4 sm:p-5 border-b border-slate-800 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1228,6 +1300,21 @@
               class="flex-1 rounded-xl bg-slate-800 border border-slate-700 px-3 py-1.5 text-xs font-medium text-white placeholder:text-slate-400 focus:outline-none focus:border-indigo-500"
             />
           </div>
+
+          <!-- Active Machine Filter Indicator -->
+          <div id="queue-machine-filter-bar" class="hidden flex items-center justify-between gap-2 rounded-xl bg-indigo-500/15 border border-indigo-400/30 px-3 py-1.5 text-xs">
+            <div class="flex items-center gap-1.5 text-indigo-200 font-semibold min-w-0">
+              <span class="w-2 h-2 rounded-full bg-indigo-400 shrink-0"></span>
+              <span class="truncate">Filtered by machine: <strong id="queue-machine-filter-label" class="text-white"></strong></span>
+            </div>
+            <button
+              type="button"
+              onclick="clearMachineFilter()"
+              class="px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-200 border border-slate-600 shrink-0 transition"
+            >
+              Show All
+            </button>
+          </div>
         </div>
 
         <!-- Dark Queue Cards Container -->
@@ -1356,7 +1443,7 @@
             <option value="all">All Machines</option>
             <option value="H2D">H2D</option>
             <option value="P1S">P1S</option>
-            <option value="Flashforge">Flashforge</option>
+            <option value="Flashforge AD5X">Flashforge AD5X (TPU only)</option>
             <option value="XTOOL">XTOOL</option>
           </select>
         </div>
@@ -1365,16 +1452,48 @@
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse table-auto">
             <thead>
-              <tr class="bg-slate-100 border-b border-slate-200 text-[10px] font-extrabold uppercase tracking-wider text-slate-600">
-                <th class="py-2.5 px-2 text-center w-8">#</th>
-                <th class="py-2.5 px-2 whitespace-nowrap">Time</th>
-                <th class="py-2.5 px-2">Student</th>
-                <th class="py-2.5 px-2">Teams</th>
-                <th class="py-2.5 px-2">Machine</th>
-                <th class="py-2.5 px-2 whitespace-nowrap">Duration</th>
-                <th class="py-2.5 px-2">Material</th>
+              <tr class="bg-slate-100 border-b border-slate-200 text-[10px] font-extrabold uppercase tracking-wider text-slate-600 select-none">
+                <th class="py-2.5 px-2 text-center w-8">
+                  <button type="button" onclick="toggleSubmissionsSort('order')" data-sort-col="order" class="sub-sort-btn inline-flex items-center gap-0.5 hover:text-indigo-700 transition">
+                    <span>#</span><span class="sort-indicator text-[9px] text-indigo-600">↓</span>
+                  </button>
+                </th>
+                <th class="py-2.5 px-2 whitespace-nowrap">
+                  <button type="button" onclick="toggleSubmissionsSort('time')" data-sort-col="time" class="sub-sort-btn inline-flex items-center gap-1 hover:text-indigo-700 transition">
+                    <span>Time</span><span class="sort-indicator text-[9px] text-slate-400">↕</span>
+                  </button>
+                </th>
+                <th class="py-2.5 px-2">
+                  <button type="button" onclick="toggleSubmissionsSort('student')" data-sort-col="student" class="sub-sort-btn inline-flex items-center gap-1 hover:text-indigo-700 transition">
+                    <span>Student</span><span class="sort-indicator text-[9px] text-slate-400">↕</span>
+                  </button>
+                </th>
+                <th class="py-2.5 px-2">
+                  <button type="button" onclick="toggleSubmissionsSort('teams')" data-sort-col="teams" class="sub-sort-btn inline-flex items-center gap-1 hover:text-indigo-700 transition">
+                    <span>Teams</span><span class="sort-indicator text-[9px] text-slate-400">↕</span>
+                  </button>
+                </th>
+                <th class="py-2.5 px-2">
+                  <button type="button" onclick="toggleSubmissionsSort('machine')" data-sort-col="machine" class="sub-sort-btn inline-flex items-center gap-1 hover:text-indigo-700 transition">
+                    <span>Machine</span><span class="sort-indicator text-[9px] text-slate-400">↕</span>
+                  </button>
+                </th>
+                <th class="py-2.5 px-2 whitespace-nowrap">
+                  <button type="button" onclick="toggleSubmissionsSort('duration')" data-sort-col="duration" class="sub-sort-btn inline-flex items-center gap-1 hover:text-indigo-700 transition">
+                    <span>Duration</span><span class="sort-indicator text-[9px] text-slate-400">↕</span>
+                  </button>
+                </th>
+                <th class="py-2.5 px-2">
+                  <button type="button" onclick="toggleSubmissionsSort('material')" data-sort-col="material" class="sub-sort-btn inline-flex items-center gap-1 hover:text-indigo-700 transition">
+                    <span>Material</span><span class="sort-indicator text-[9px] text-slate-400">↕</span>
+                  </button>
+                </th>
                 <th class="py-2.5 px-2">Project Details &amp; File</th>
-                <th class="py-2.5 px-2">Status</th>
+                <th class="py-2.5 px-2">
+                  <button type="button" onclick="toggleSubmissionsSort('status')" data-sort-col="status" class="sub-sort-btn inline-flex items-center gap-1 hover:text-indigo-700 transition">
+                    <span>Status</span><span class="sort-indicator text-[9px] text-slate-400">↕</span>
+                  </button>
+                </th>
                 <th class="py-2.5 px-2">Feedback &amp; Comments</th>
                 <th id="submissions-actions-th" class="hidden py-2.5 px-2 text-right">Actions</th>
               </tr>
@@ -1383,6 +1502,19 @@
               <!-- Populated dynamically via JS -->
             </tbody>
           </table>
+        </div>
+
+        <!-- Submissions Pagination ("Show more" / "Show less") Bar -->
+        <div id="submissions-pagination-bar" class="hidden px-4 py-3 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-2">
+          <span id="submissions-pagination-info" class="text-xs font-semibold text-slate-600"></span>
+          <button
+            type="button"
+            id="submissions-show-more-btn"
+            onclick="toggleShowMoreSubmissions()"
+            class="px-4 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs transition"
+          >
+            Show more
+          </button>
         </div>
       </div>
     </div>
@@ -1613,7 +1745,15 @@
     let pendingPinRole = 'teacher';
     let currentStatusFilter = 'active'; // 'active' hides 'Completed' automatically
     let currentProcessFilter = 'all';
+    let currentMachineFilter = 'all';
+    let currentWorkspaceTab = 'queue';
     let pendingDeleteStudentId = null;
+
+    // Submissions tracker sorting & pagination state (10 most recent by default)
+    let subSortColumn = 'order';
+    let subSortDirection = 'desc';
+    let showAllSubmissions = false;
+    const SUBMISSIONS_INITIAL_LIMIT = 10;
 
     // Session blob URLs for downloadable 3D files
     const sessionBlobRegistry = {};
@@ -1631,7 +1771,9 @@
       fileName: '',
       fileSize: '',
       fileBlobUrl: '',
-      fileDataUrl: ''
+      fileDataUrl: '',
+      filePreviewUrl: '',
+      filePreviewLabel: ''
     };
 
     // =========================================================================
@@ -1976,6 +2118,7 @@
     // WORKSPACE TABS & MACHINE LIVE STATUS BAR
     // =========================================================================
     function switchWorkspaceTab(tabName) {
+      currentWorkspaceTab = tabName;
       const tabs = ['queue', 'submissions', 'roster'];
       tabs.forEach((t) => {
         const panel = document.getElementById(`workspace-${t}`);
@@ -1996,30 +2139,79 @@
       if (tabName === 'roster') renderRosterTab();
     }
 
+    function filterQueueByMachine(machineKey) {
+      // If already on the Live Queue tab and clicking the active machine pill, clear the filter
+      if (currentWorkspaceTab === 'queue' && currentMachineFilter === machineKey) {
+        clearMachineFilter();
+        return;
+      }
+
+      currentMachineFilter = machineKey;
+      // Reset process filter to All so jobs for the chosen machine are never hidden by a conflicting process filter
+      setProcessFilter('all');
+      switchWorkspaceTab('queue');
+      renderMachineStatusBar();
+      renderQueue();
+
+      // On smaller screens, bring the filtered Live Classroom Queue into view
+      if (window.innerWidth < 1024) {
+        const liveQueueEl = document.getElementById('live-queue-section');
+        if (liveQueueEl) {
+          liveQueueEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+    }
+
+    function clearMachineFilter() {
+      currentMachineFilter = 'all';
+      renderMachineStatusBar();
+      renderQueue();
+    }
+
     function renderMachineStatusBar() {
       const bar = document.getElementById('machine-status-bar');
       if (!bar) return;
 
-      const machines = ['H2D', 'P1S', 'Flashforge', 'XTOOL'];
+      const machines = [
+        { key: 'H2D', label: 'H2D' },
+        { key: 'P1S', label: 'P1S' },
+        { key: 'Flashforge AD5X', label: 'Flashforge AD5X' },
+        { key: 'XTOOL', label: 'XTOOL' }
+      ];
       bar.innerHTML = machines.map((m) => {
         const activeJob = queueItems.find(
-          (item) => item.machine === m && item.status === 'In Progress'
+          (item) =>
+            item.status === 'In Progress' &&
+            (item.machine === m.key || (m.key === 'Flashforge AD5X' && item.machine === 'Flashforge'))
         );
+        const isSelected = currentMachineFilter === m.key;
+        const selectedRing = isSelected ? 'ring-2 ring-indigo-500 ring-offset-1 shadow-xs' : '';
+
         if (activeJob) {
           return `
-            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200" title="In use by ${escapeHtml(activeJob.studentName)}">
+            <button
+              type="button"
+              onclick="filterQueueByMachine('${escapeHtml(m.key)}')"
+              class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 cursor-pointer transition ${selectedRing}"
+              title="In use by ${escapeHtml(activeJob.studentName)} • Click to filter Live Queue by ${escapeHtml(m.label)}"
+            >
               <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-              <span>${m}:</span>
+              <span>${escapeHtml(m.label)}:</span>
               <span class="font-semibold">In Use</span>
-            </div>
+            </button>
           `;
         }
         return `
-          <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
+          <button
+            type="button"
+            onclick="filterQueueByMachine('${escapeHtml(m.key)}')"
+            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 cursor-pointer transition ${selectedRing}"
+            title="Available • Click to filter Live Queue by ${escapeHtml(m.label)}"
+          >
             <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-            <span>${m}:</span>
+            <span>${escapeHtml(m.label)}:</span>
             <span class="font-semibold">Available</span>
-          </div>
+          </button>
         `;
       }).join('');
     }
@@ -2389,12 +2581,20 @@
       const fields3d = document.getElementById('edit-sub-3d-fields');
 
       const machines = proc === 'Laser cutting'
-        ? ['XTOOL', 'H2D']
-        : ['H2D', 'P1S', 'Flashforge'];
+        ? [
+            { value: 'XTOOL', label: 'XTOOL' },
+            { value: 'H2D', label: 'H2D' }
+          ]
+        : [
+            { value: 'H2D', label: 'H2D' },
+            { value: 'P1S', label: 'P1S' },
+            { value: 'Flashforge AD5X', label: 'Flashforge AD5X (TPU only)' }
+          ];
 
-      const currentVal = preferredMachine || machineSelect.value;
+      const normalizedPreferred = preferredMachine === 'Flashforge' ? 'Flashforge AD5X' : preferredMachine;
+      const currentVal = normalizedPreferred || machineSelect.value;
       machineSelect.innerHTML = machines
-        .map((m) => `<option value="${m}" ${m === currentVal ? 'selected' : ''}>${m}</option>`)
+        .map((m) => `<option value="${m.value}" ${m.value === currentVal ? 'selected' : ''}>${m.label}</option>`)
         .join('');
 
       fields3d.classList.toggle('hidden', proc !== '3D printing');
@@ -2630,12 +2830,20 @@
       const gridLaser = document.getElementById('machine-grid-laser');
       const step2FilamentSec = document.getElementById('step2-3d-filament-section');
       const step2NextBtn = document.getElementById('step2-next-btn');
+      const descSubtitle = document.getElementById('description-subtitle');
+      const descInput = document.getElementById('description-input');
 
       if (formState.process === '3D printing') {
         grid3d.classList.remove('hidden');
         gridLaser.classList.add('hidden');
         gridLaser.classList.remove('grid');
         step2FilamentSec.classList.remove('hidden');
+        if (descSubtitle) {
+          descSubtitle.textContent = 'Include details needed to start your print such as filament color, nozzle size, etc.';
+        }
+        if (descInput) {
+          descInput.placeholder = 'e.g., Robot intake mount — Black PLA (Slot 1), 0.4mm nozzle...';
+        }
         step2NextBtn.innerHTML = `
           Continue to File upload &amp; Reminders
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
@@ -2648,6 +2856,12 @@
         gridLaser.classList.remove('hidden');
         gridLaser.classList.add('grid');
         step2FilamentSec.classList.add('hidden');
+        if (descSubtitle) {
+          descSubtitle.textContent = 'Include details needed to start your job such as material type and size.';
+        }
+        if (descInput) {
+          descInput.placeholder = 'e.g., 3mm Baltic birch plywood, 8" x 10" — electronics mounting plate...';
+        }
         step2NextBtn.innerHTML = `
           Continue to Safety &amp; Rules
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
@@ -2662,12 +2876,17 @@
       showFormPanel('step-2-panel');
     }
 
-    // =========================================================================
-    // STEP 2: MACHINE & DETAILS (MULTI-MATERIAL & NUMERIC FILAMENT VALIDATION)
-    // =========================================================================
-    function selectMachine(machine) {
-      formState.machine = machine;
+    function selectMachine(machineName) {
+      formState.machine = machineName;
       document.getElementById('error-machine').classList.add('hidden');
+      if (machineName === 'Flashforge AD5X') {
+        const filInput = document.getElementById('filament-input');
+        if (filInput && !filInput.value.trim()) {
+          filInput.value = 'TPU';
+          formState.filament = 'TPU';
+          syncMaterialChipsUI();
+        }
+      }
       refreshMachineSelectionUI();
     }
 
@@ -2751,9 +2970,8 @@
     }
 
     function syncMaterialChipsUI() {
-      const selectedLower = parseMaterialsList(document.getElementById('filament-input').value).map((s) =>
-        s.toLowerCase()
-      );
+      const inputEl = document.getElementById('filament-input');
+      const selectedLower = parseMaterialsList(inputEl ? inputEl.value : '').map((s) => s.toLowerCase());
       document.querySelectorAll('.mat-chip').forEach((chip) => {
         const mat = chip.getAttribute('data-mat');
         const check = chip.querySelector('.mat-check');
@@ -2852,7 +3070,7 @@
     }
 
     // =========================================================================
-    // STEP 3A & 3B: FILE UPLOAD, RULES & QUEUE SUBMISSION
+    // STEP 3A & 3B: FILE UPLOAD, 3D/GCODE PREVIEW GENERATION & SUBMISSION
     // =========================================================================
     function setupDragAndDrop() {
       const dz = document.getElementById('file-dropzone');
@@ -2889,7 +3107,7 @@
       }
     }
 
-    function processUploadedFile(file) {
+    async function processUploadedFile(file) {
       const maxBytes = 50 * 1024 * 1024;
       if (file.size > maxBytes) {
         showToast('File exceeds the 50 MB size limit.', 'error');
@@ -2901,6 +3119,8 @@
       formState.fileSize = formatFileSize(file.size);
       formState.fileBlobUrl = blobUrl;
       formState.fileDataUrl = '';
+      formState.filePreviewUrl = '';
+      formState.filePreviewLabel = '';
 
       if (file.size <= 700 * 1024) {
         const reader = new FileReader();
@@ -2911,9 +3131,39 @@
       }
 
       document.getElementById('uploaded-file-name').textContent = formState.fileName;
-      document.getElementById('uploaded-file-size').textContent = `${formState.fileSize} • Sliced file attached`;
+      document.getElementById('uploaded-file-size').textContent = `${formState.fileSize} • File attached`;
       document.getElementById('file-empty-state').classList.add('hidden');
       document.getElementById('file-selected-state').classList.remove('hidden');
+
+      const previewWrap = document.getElementById('upload-preview-wrapper');
+      const previewStatus = document.getElementById('upload-preview-status');
+      const previewImg = document.getElementById('upload-preview-img');
+      const previewBadge = document.getElementById('upload-preview-badge');
+
+      if (previewWrap) previewWrap.classList.add('hidden');
+      if (previewStatus) {
+        previewStatus.textContent = 'Generating job preview...';
+        previewStatus.classList.remove('hidden');
+      }
+
+      try {
+        const previewResult = await generateFilePreview(file);
+        if (previewResult && previewResult.url) {
+          formState.filePreviewUrl = previewResult.url;
+          formState.filePreviewLabel = previewResult.label || 'Job Preview';
+          if (previewImg) previewImg.src = previewResult.url;
+          if (previewBadge) previewBadge.textContent = formState.filePreviewLabel;
+          if (previewWrap) previewWrap.classList.remove('hidden');
+          if (previewStatus) previewStatus.classList.add('hidden');
+        } else if (previewStatus) {
+          previewStatus.textContent = 'File attached (preview is available for .3mf, .gcode, .stl, and .obj files).';
+        }
+      } catch (err) {
+        console.warn('Could not generate file preview:', err);
+        if (previewStatus) {
+          previewStatus.textContent = 'File attached (preview could not be rendered for this file).';
+        }
+      }
     }
 
     function removeUploadedFile(e) {
@@ -2922,16 +3172,452 @@
       formState.fileSize = '';
       formState.fileBlobUrl = '';
       formState.fileDataUrl = '';
+      formState.filePreviewUrl = '';
+      formState.filePreviewLabel = '';
+
       const input = document.getElementById('print-file-input');
       if (input) input.value = '';
       document.getElementById('file-selected-state').classList.add('hidden');
       document.getElementById('file-empty-state').classList.remove('hidden');
+      const previewWrap = document.getElementById('upload-preview-wrapper');
+      const previewStatus = document.getElementById('upload-preview-status');
+      if (previewWrap) previewWrap.classList.add('hidden');
+      if (previewStatus) previewStatus.classList.add('hidden');
     }
 
     function formatFileSize(bytes) {
       if (bytes < 1024) return bytes + ' B';
       if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
       return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+    }
+
+    function openPreviewModal(imgUrl, title, subtitle, badgeText) {
+      if (!imgUrl) return;
+      document.getElementById('preview-modal-img').src = imgUrl;
+      document.getElementById('preview-modal-title').textContent = title || 'Job File Preview';
+      document.getElementById('preview-modal-subtitle').textContent = subtitle || '3D Print Preview';
+      document.getElementById('preview-modal-badge').textContent = badgeText || 'Job Preview';
+      document.getElementById('preview-modal').classList.remove('hidden');
+    }
+
+    function closePreviewModal() {
+      const modal = document.getElementById('preview-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function openCurrentFormPreview(e) {
+      if (e) e.stopPropagation();
+      if (!formState.filePreviewUrl) return;
+      openPreviewModal(
+        formState.filePreviewUrl,
+        formState.fileName || 'Attached File',
+        `${formState.machine || '3D Printer'} • ${formState.fileSize || ''}`,
+        formState.filePreviewLabel || 'Job Preview'
+      );
+    }
+
+    function openEntryPreview(id) {
+      const item = queueItems.find((i) => i.id === id);
+      if (!item || !item.filePreviewUrl) return;
+      openPreviewModal(
+        item.filePreviewUrl,
+        item.fileName || 'Attached File',
+        `${item.studentName} (#${item.studentId}) • ${item.machine}`,
+        item.filePreviewLabel || 'Job Preview'
+      );
+    }
+
+    function resizeImageDataUrl(dataUrl, maxW = 360, maxH = 270) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          const ratio = Math.min(maxW / img.width, maxH / img.height, 1);
+          const w = Math.max(1, Math.round(img.width * ratio));
+          const h = Math.max(1, Math.round(img.height * ratio));
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL('image/jpeg', 0.84));
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+      });
+    }
+
+    async function generateFilePreview(file) {
+      const ext = (file.name.split('.').pop() || '').toLowerCase();
+
+      if (ext === '3mf' && typeof JSZip !== 'undefined') {
+        return await extract3mfPreview(file);
+      }
+      if (ext === 'gcode' || ext === 'gco' || ext === 'gc') {
+        return await extractGcodePreview(file);
+      }
+      if (ext === 'stl') {
+        const buffer = await file.arrayBuffer();
+        const positions = parseStlToPositions(buffer);
+        if (positions && positions.length >= 9) {
+          return { url: renderMeshPreview(positions), label: 'STL 3D Preview' };
+        }
+      }
+      if (ext === 'obj') {
+        const text = await file.text();
+        const positions = parseObjToPositions(text);
+        if (positions && positions.length >= 9) {
+          return { url: renderMeshPreview(positions), label: 'OBJ 3D Preview' };
+        }
+      }
+      return null;
+    }
+
+    async function extract3mfPreview(file) {
+      const zip = await JSZip.loadAsync(file);
+      const imageEntries = [];
+      zip.forEach((relPath, entry) => {
+        if (!entry.dir && /\.(png|jpe?g)$/i.test(relPath)) {
+          imageEntries.push({ path: relPath, entry });
+        }
+      });
+
+      if (imageEntries.length > 0) {
+        // Prioritize Bambu / Orca plate or thumbnail images
+        imageEntries.sort((a, b) => {
+          const score = (p) => {
+            const lower = p.toLowerCase();
+            if (lower.includes('plate_1.png') || lower.includes('plate_1.jpg')) return 0;
+            if (lower.includes('thumbnail')) return 1;
+            if (lower.includes('plate')) return 2;
+            if (lower.includes('metadata/')) return 3;
+            return 4;
+          };
+          return score(a.path) - score(b.path);
+        });
+
+        const chosen = imageEntries[0];
+        const mime = /\.jpe?g$/i.test(chosen.path) ? 'image/jpeg' : 'image/png';
+        const base64 = await chosen.entry.async('base64');
+        const resized = await resizeImageDataUrl(`data:${mime};base64,${base64}`);
+        return { url: resized, label: '3MF Slicer Preview' };
+      }
+
+      // Fallback: parse 3D/3dmodel.model mesh XML inside the 3MF archive
+      const modelEntries = [];
+      zip.forEach((relPath, entry) => {
+        if (!entry.dir && /\.model$/i.test(relPath)) {
+          modelEntries.push(entry);
+        }
+      });
+
+      if (modelEntries.length > 0) {
+        const xmlText = await modelEntries[0].async('text');
+        const positions = parse3mfModelXmlToPositions(xmlText);
+        if (positions && positions.length >= 9) {
+          return { url: renderMeshPreview(positions), label: '3MF 3D Preview' };
+        }
+      }
+      return null;
+    }
+
+    function parse3mfModelXmlToPositions(xmlText) {
+      const parser = new DOMParser();
+      const xmlDoc = parser.parseFromString(xmlText, 'application/xml');
+      const meshes = xmlDoc.getElementsByTagName('mesh');
+      const coords = [];
+
+      for (let m = 0; m < meshes.length; m++) {
+        const vertices = [];
+        const vNodes = meshes[m].getElementsByTagName('vertex');
+        for (let i = 0; i < vNodes.length; i++) {
+          const x = parseFloat(vNodes[i].getAttribute('x')) || 0;
+          const y = parseFloat(vNodes[i].getAttribute('y')) || 0;
+          const z = parseFloat(vNodes[i].getAttribute('z')) || 0;
+          vertices.push([x, y, z]);
+        }
+
+        const tNodes = meshes[m].getElementsByTagName('triangle');
+        const step = tNodes.length > 60000 ? Math.ceil(tNodes.length / 60000) : 1;
+        for (let i = 0; i < tNodes.length; i += step) {
+          const v1 = vertices[parseInt(tNodes[i].getAttribute('v1'), 10)];
+          const v2 = vertices[parseInt(tNodes[i].getAttribute('v2'), 10)];
+          const v3 = vertices[parseInt(tNodes[i].getAttribute('v3'), 10)];
+          if (v1 && v2 && v3) {
+            coords.push(v1[0], v1[1], v1[2], v2[0], v2[1], v2[2], v3[0], v3[1], v3[2]);
+          }
+        }
+      }
+      return coords.length >= 9 ? new Float32Array(coords) : null;
+    }
+
+    async function extractGcodePreview(file) {
+      const headerSlice = await file.slice(0, 1024 * 1024).text();
+      const thumbRegex = /;\s*thumbnail(?:_(JPG|PNG))?\s+begin\s+\d+x\d+\s+\d+\r?\n([\s\S]*?);\s*thumbnail(?:_(?:JPG|PNG))?\s+end/gi;
+      let match;
+      let bestBlock = null;
+
+      while ((match = thumbRegex.exec(headerSlice)) !== null) {
+        const fmt = (match[1] || 'PNG').toUpperCase();
+        const cleanedB64 = match[2].replace(/^\s*;\s*/gm, '').replace(/\s+/g, '');
+        if (!bestBlock || cleanedB64.length > bestBlock.b64.length) {
+          bestBlock = { fmt, b64: cleanedB64 };
+        }
+      }
+
+      if (bestBlock && bestBlock.b64.length > 50) {
+        const mime = bestBlock.fmt === 'JPG' ? 'image/jpeg' : 'image/png';
+        const resized = await resizeImageDataUrl(`data:${mime};base64,${bestBlock.b64}`);
+        return { url: resized, label: 'G-code Slicer Preview' };
+      }
+
+      // Fallback: draw 2.5D toolpath from G0/G1 extrusion moves
+      const text = file.size <= 4 * 1024 * 1024 ? await file.text() : headerSlice;
+      const toolpathUrl = renderGcodeToolpathPreview(text);
+      return toolpathUrl ? { url: toolpathUrl, label: 'G-code Toolpath Preview' } : null;
+    }
+
+    function renderGcodeToolpathPreview(gcodeText) {
+      const lines = gcodeText.split(/\r?\n/);
+      const segments = [];
+      let x = 0, y = 0, z = 0, e = 0;
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, maxZ = 0;
+
+      const stride = lines.length > 45000 ? Math.ceil(lines.length / 45000) : 1;
+      for (let i = 0; i < lines.length; i += stride) {
+        const line = lines[i].split(';')[0].trim();
+        if (!line.startsWith('G1 ') && !line.startsWith('G0 ')) continue;
+
+        const mx = line.match(/X(-?\d+(?:\.\d+)?)/);
+        const my = line.match(/Y(-?\d+(?:\.\d+)?)/);
+        const mz = line.match(/Z(-?\d+(?:\.\d+)?)/);
+        const me = line.match(/E(-?\d+(?:\.\d+)?)/);
+
+        const nx = mx ? parseFloat(mx[1]) : x;
+        const ny = my ? parseFloat(my[1]) : y;
+        const nz = mz ? parseFloat(mz[1]) : z;
+        const ne = me ? parseFloat(me[1]) : e;
+
+        if (me && ne > e && (nx !== x || ny !== y)) {
+          segments.push([x, y, z, nx, ny, nz]);
+          if (nx < minX) minX = nx;
+          if (nx > maxX) maxX = nx;
+          if (ny < minY) minY = ny;
+          if (ny > maxY) maxY = ny;
+          if (nz > maxZ) maxZ = nz;
+        }
+        x = nx; y = ny; z = nz; e = ne;
+      }
+
+      if (segments.length < 5 || !Number.isFinite(minX)) return null;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 360;
+      canvas.height = 270;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      const cx = (minX + maxX) / 2;
+      const cy = (minY + maxY) / 2;
+      const span = Math.max(maxX - minX, maxY - minY, maxZ, 1);
+      const scale = 190 / span;
+
+      const project = (px, py, pz) => {
+        const rx = (px - cx) * scale;
+        const ry = (py - cy) * scale;
+        const rz = pz * scale;
+        const sx = canvas.width / 2 + (rx - ry) * 0.72;
+        const sy = canvas.height * 0.68 + (rx + ry) * 0.36 - rz * 0.85;
+        return [sx, sy];
+      };
+
+      ctx.lineWidth = 1.25;
+      segments.forEach(([x1, y1, z1, x2, y2, z2]) => {
+        const t = maxZ > 0 ? Math.min(1, z2 / maxZ) : 0.5;
+        ctx.strokeStyle = `hsl(${215 + Math.round(t * 50)}, 85%, ${52 + Math.round(t * 20)}%)`;
+        const [sx1, sy1] = project(x1, y1, z1);
+        const [sx2, sy2] = project(x2, y2, z2);
+        ctx.beginPath();
+        ctx.moveTo(sx1, sy1);
+        ctx.lineTo(sx2, sy2);
+        ctx.stroke();
+      });
+
+      return canvas.toDataURL('image/jpeg', 0.84);
+    }
+
+    function parseStlToPositions(arrayBuffer) {
+      if (arrayBuffer.byteLength < 84) return null;
+      const view = new DataView(arrayBuffer);
+      const triCount = view.getUint32(80, true);
+      const expectedBinarySize = 84 + triCount * 50;
+
+      // Binary STL
+      if (triCount > 0 && expectedBinarySize === arrayBuffer.byteLength) {
+        const step = triCount > 60000 ? Math.ceil(triCount / 60000) : 1;
+        const outCount = Math.ceil(triCount / step);
+        const positions = new Float32Array(outCount * 9);
+        let ptr = 0;
+        for (let i = 0; i < triCount; i += step) {
+          const offset = 84 + i * 50 + 12;
+          for (let v = 0; v < 9; v++) {
+            positions[ptr++] = view.getFloat32(offset + v * 4, true);
+          }
+        }
+        return positions;
+      }
+
+      // ASCII STL fallback
+      const text = new TextDecoder('utf-8').decode(arrayBuffer);
+      const regex = /vertex\s+([-+]?\d*\.?\d+(?:[eE][-+]?\d+)?)\s+([-+]?\d*\.?\d+(?:[eE][-+]?\d+)?)\s+([-+]?\d*\.?\d+(?:[eE][-+]?\d+)?)/g;
+      const coords = [];
+      let match;
+      while ((match = regex.exec(text)) !== null) {
+        coords.push(parseFloat(match[1]), parseFloat(match[2]), parseFloat(match[3]));
+        if (coords.length >= 540000) break;
+      }
+      return coords.length >= 9 ? new Float32Array(coords) : null;
+    }
+
+    function parseObjToPositions(objText) {
+      const verts = [];
+      const coords = [];
+      const lines = objText.split(/\r?\n/);
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim();
+        if (line.startsWith('v ')) {
+          const parts = line.split(/\s+/);
+          if (parts.length >= 4) {
+            verts.push([parseFloat(parts[1]) || 0, parseFloat(parts[2]) || 0, parseFloat(parts[3]) || 0]);
+          }
+        } else if (line.startsWith('f ')) {
+          const parts = line.split(/\s+/).slice(1);
+          const idxs = parts.map((p) => {
+            const rawIdx = parseInt(p.split('/')[0], 10);
+            return rawIdx < 0 ? verts.length + rawIdx : rawIdx - 1;
+          });
+          for (let k = 1; k < idxs.length - 1; k++) {
+            const a = verts[idxs[0]];
+            const b = verts[idxs[k]];
+            const c = verts[idxs[k + 1]];
+            if (a && b && c) {
+              coords.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
+            }
+          }
+          if (coords.length >= 540000) break;
+        }
+      }
+      return coords.length >= 9 ? new Float32Array(coords) : null;
+    }
+
+    function renderMeshPreview(positions) {
+      if (typeof THREE !== 'undefined') {
+        try {
+          const width = 360;
+          const height = 270;
+          const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+          renderer.setSize(width, height);
+          renderer.setClearColor(0x0f172a, 1);
+
+          const scene = new THREE.Scene();
+          const geometry = new THREE.BufferGeometry();
+          geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+          geometry.computeVertexNormals();
+          geometry.computeBoundingBox();
+
+          const box = geometry.boundingBox;
+          const center = new THREE.Vector3();
+          const size = new THREE.Vector3();
+          box.getCenter(center);
+          box.getSize(size);
+
+          geometry.translate(-center.x, -center.y, -center.z);
+          const maxDim = Math.max(size.x, size.y, size.z, 0.001);
+          const scale = 2.0 / maxDim;
+          geometry.scale(scale, scale, scale);
+
+          const material = new THREE.MeshStandardMaterial({
+            color: 0x6366f1,
+            roughness: 0.42,
+            metalness: 0.12,
+            side: THREE.DoubleSide
+          });
+          const mesh = new THREE.Mesh(geometry, material);
+          mesh.rotation.x = -Math.PI / 2;
+          scene.add(mesh);
+
+          scene.add(new THREE.AmbientLight(0xffffff, 0.65));
+          const keyLight = new THREE.DirectionalLight(0xffffff, 0.95);
+          keyLight.position.set(3, 5, 4);
+          scene.add(keyLight);
+          const fillLight = new THREE.DirectionalLight(0x93c5fd, 0.45);
+          fillLight.position.set(-4, -2, -3);
+          scene.add(fillLight);
+
+          const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 100);
+          camera.position.set(2.5, 2.1, 2.7);
+          camera.lookAt(0, 0, 0);
+
+          renderer.render(scene, camera);
+          const dataUrl = renderer.domElement.toDataURL('image/jpeg', 0.85);
+
+          geometry.dispose();
+          material.dispose();
+          renderer.dispose();
+          return dataUrl;
+        } catch (err) {
+          console.warn('WebGL 3D preview unavailable, using 2D fallback:', err);
+        }
+      }
+
+      // 2D Canvas Isometric Wireframe Fallback
+      const canvas = document.createElement('canvas');
+      canvas.width = 360;
+      canvas.height = 270;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, minZ = Infinity, maxZ = -Infinity;
+      for (let i = 0; i < positions.length; i += 3) {
+        if (positions[i] < minX) minX = positions[i];
+        if (positions[i] > maxX) maxX = positions[i];
+        if (positions[i + 1] < minY) minY = positions[i + 1];
+        if (positions[i + 1] > maxY) maxY = positions[i + 1];
+        if (positions[i + 2] < minZ) minZ = positions[i + 2];
+        if (positions[i + 2] > maxZ) maxZ = positions[i + 2];
+      }
+
+      const cx = (minX + maxX) / 2;
+      const cy = (minY + maxY) / 2;
+      const cz = (minZ + maxZ) / 2;
+      const scale = 150 / Math.max(maxX - minX, maxY - minY, maxZ - minZ, 1);
+
+      const proj = (x, y, z) => {
+        const rx = (x - cx) * scale;
+        const ry = (y - cy) * scale;
+        const rz = (z - cz) * scale;
+        return [canvas.width / 2 + (rx - ry) * 0.72, canvas.height / 2 + (rx + ry) * 0.36 - rz * 0.82];
+      };
+
+      ctx.strokeStyle = '#818cf8';
+      ctx.lineWidth = 0.7;
+      const triStep = positions.length > 27000 ? Math.ceil(positions.length / 27000) * 9 : 9;
+      for (let i = 0; i < positions.length; i += triStep) {
+        const [x1, y1] = proj(positions[i], positions[i + 1], positions[i + 2]);
+        const [x2, y2] = proj(positions[i + 3], positions[i + 4], positions[i + 5]);
+        const [x3, y3] = proj(positions[i + 6], positions[i + 7], positions[i + 8]);
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.lineTo(x3, y3);
+        ctx.closePath();
+        ctx.stroke();
+      }
+      return canvas.toDataURL('image/jpeg', 0.84);
     }
 
     function submit3DPrintForm() {
@@ -2988,6 +3674,8 @@
         fileName: formState.process === '3D printing' ? formState.fileName : '',
         fileSize: formState.process === '3D printing' ? formState.fileSize : '',
         fileDataUrl: formState.process === '3D printing' ? formState.fileDataUrl : '',
+        filePreviewUrl: formState.process === '3D printing' ? formState.filePreviewUrl : '',
+        filePreviewLabel: formState.process === '3D printing' ? formState.filePreviewLabel : '',
         status: 'Waiting',
         feedback: '',
         timestamp,
@@ -3052,7 +3740,9 @@
         fileName: '',
         fileSize: '',
         fileBlobUrl: '',
-        fileDataUrl: ''
+        fileDataUrl: '',
+        filePreviewUrl: '',
+        filePreviewLabel: ''
       };
 
       document.getElementById('student-id-input').value = '';
@@ -3123,10 +3813,28 @@
       const activeCount = queueItems.filter((i) => i.status !== 'Completed').length;
       if (countBadge) countBadge.textContent = activeCount;
 
+      // Update active machine filter bar indicator
+      const machineFilterBar = document.getElementById('queue-machine-filter-bar');
+      const machineFilterLabel = document.getElementById('queue-machine-filter-label');
+      if (machineFilterBar && machineFilterLabel) {
+        if (currentMachineFilter !== 'all') {
+          machineFilterLabel.textContent = currentMachineFilter;
+          machineFilterBar.classList.remove('hidden');
+        } else {
+          machineFilterBar.classList.add('hidden');
+        }
+      }
+
       const filtered = queueItems.filter((item) => {
         if (currentStatusFilter === 'active' && item.status === 'Completed') return false;
         if (currentStatusFilter !== 'active' && item.status !== currentStatusFilter) return false;
         if (currentProcessFilter !== 'all' && item.process !== currentProcessFilter) return false;
+        if (currentMachineFilter !== 'all') {
+          const matchesMachine =
+            item.machine === currentMachineFilter ||
+            (currentMachineFilter === 'Flashforge AD5X' && item.machine === 'Flashforge');
+          if (!matchesMachine) return false;
+        }
 
         if (searchTerm) {
           const hay = `${item.studentId} ${item.studentName} ${item.machine} ${item.process} ${item.description}`.toLowerCase();
@@ -3137,11 +3845,24 @@
 
       if (filtered.length === 0) {
         container.innerHTML = `
-          <div class="rounded-2xl border border-dashed border-slate-700 p-8 text-center space-y-1.5">
-            <p class="text-sm font-bold text-slate-300">No jobs match this view</p>
-            <p class="text-xs text-slate-500">
-              ${currentStatusFilter === 'active' ? 'Completed jobs are hidden automatically. Switch to "Completed" to view past jobs.' : 'Try adjusting your status or process filter.'}
+          <div class="rounded-2xl border border-dashed border-slate-700 p-8 text-center space-y-2">
+            <p class="text-sm font-bold text-slate-300">
+              ${currentMachineFilter !== 'all' ? `No jobs in this view for ${escapeHtml(currentMachineFilter)}` : 'No jobs match this view'}
             </p>
+            <p class="text-xs text-slate-500">
+              ${currentStatusFilter === 'active' ? 'Completed jobs are hidden automatically. Switch to "Completed" to view past jobs.' : 'Try adjusting your status, process, or machine filter.'}
+            </p>
+            ${currentMachineFilter !== 'all' ? `
+              <div class="pt-1">
+                <button
+                  type="button"
+                  onclick="clearMachineFilter()"
+                  class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition"
+                >
+                  Show All Machines
+                </button>
+              </div>
+            ` : ''}
           </div>
         `;
         return;
@@ -3154,6 +3875,7 @@
         const overallIdx = queueItems.findIndex((q) => q.id === item.id);
         const activePos = queueItems.filter((q) => q.status !== 'Completed').findIndex((q) => q.id === item.id) + 1;
         const isLaser = item.process === 'Laser cutting';
+        const machineLabel = item.machine === 'Flashforge' ? 'Flashforge AD5X' : item.machine;
         const borderAccent = isLaser ? 'border-l-4 border-l-amber-500' : 'border-l-4 border-l-indigo-500';
 
         const statusBadgeStyles = {
@@ -3195,7 +3917,7 @@
             <!-- Machine & Details Pills -->
             <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
               <span class="px-2 py-0.5 rounded-md ${isLaser ? 'bg-amber-500/20 text-amber-300' : 'bg-indigo-500/20 text-indigo-300'}">
-                ${escapeHtml(item.process)} • ${escapeHtml(item.machine)}
+                ${escapeHtml(item.process)} • ${escapeHtml(machineLabel)}
               </span>
               <span class="px-2 py-0.5 rounded-md bg-slate-900 text-slate-300 border border-slate-700">
                 ⏱ ${escapeHtml(item.duration)}
@@ -3213,27 +3935,51 @@
               ${escapeHtml(item.description)}
             </p>
 
-            <!-- Attached 3D File Bar -->
+            <!-- Attached 3D File Bar & Job Preview -->
             ${item.fileName ? `
-              <div class="flex items-center justify-between gap-2 rounded-lg bg-slate-900/90 border border-slate-700/80 px-3 py-2">
-                <div class="flex items-center gap-2 min-w-0">
-                  <svg class="w-4 h-4 text-indigo-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                  </svg>
-                  <span class="text-xs font-semibold text-slate-200 truncate">${escapeHtml(item.fileName)}</span>
-                  ${item.fileSize ? `<span class="text-[10px] text-slate-500 shrink-0">(${escapeHtml(item.fileSize)})</span>` : ''}
-                </div>
-                ${hasDownload ? `
+              <div class="rounded-lg bg-slate-900/90 border border-slate-700/80 p-2.5 space-y-2">
+                ${item.filePreviewUrl ? `
                   <button
                     type="button"
-                    onclick="downloadEntryFile('${item.id}')"
-                    class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-indigo-600 hover:bg-indigo-500 text-white shrink-0 transition"
+                    onclick="openEntryPreview('${item.id}')"
+                    class="w-full relative group rounded-lg overflow-hidden bg-slate-950 border border-slate-800 flex items-center justify-center"
+                    title="Click to enlarge job preview"
                   >
-                    Download
+                    <img src="${item.filePreviewUrl}" alt="Preview of ${escapeHtml(item.fileName)}" class="max-h-32 w-full object-contain" />
+                    <span class="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-md bg-slate-950/80 text-[10px] font-bold text-indigo-300 border border-slate-700">
+                      ${escapeHtml(item.filePreviewLabel || 'Job Preview')}
+                    </span>
+                    <span class="absolute bottom-1.5 right-1.5 px-2 py-0.5 rounded-md bg-slate-950/80 group-hover:bg-indigo-600 text-[10px] font-bold text-white transition">
+                      Enlarge
+                    </span>
                   </button>
-                ` : `
-                  <span class="text-[10px] font-semibold text-slate-500 shrink-0">Attached</span>
-                `}
+                ` : ''}
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <svg class="w-4 h-4 text-indigo-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                    <span class="text-xs font-semibold text-slate-200 truncate">${escapeHtml(item.fileName)}</span>
+                    ${item.fileSize ? `<span class="text-[10px] text-slate-500 shrink-0">(${escapeHtml(item.fileSize)})</span>` : ''}
+                  </div>
+                  ${hasDownload ? `
+                    <button
+                      type="button"
+                      onclick="downloadEntryFile('${item.id}')"
+                      class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-indigo-600 hover:bg-indigo-500 text-white shrink-0 transition"
+                    >
+                      Download
+                    </button>
+                  ` : `
+                    <span class="text-[10px] font-semibold text-slate-500 shrink-0">Attached</span>
+                  `}
+                </div>
+              </div>
+            ` : ''}
+
+            ${item.feedback ? `
+              <div class="rounded-lg bg-emerald-950/60 border border-emerald-800/70 px-3 py-2 text-[11px] text-emerald-200">
+                <span class="font-extrabold text-emerald-300">Feedback:</span> ${escapeHtml(item.feedback)}
               </div>
             ` : ''}
 
@@ -3250,42 +3996,50 @@
                   <option value="Completed" ${item.status === 'Completed' ? 'selected' : ''}>Completed</option>
                 </select>
 
-                <div class="flex items-center gap-1">
+                <div class="flex flex-wrap items-center gap-1">
+                  <button
+                    type="button"
+                    title="Add or edit feedback"
+                    onclick="openFeedbackModal('${item.id}')"
+                    class="px-2 py-1 rounded-lg bg-slate-900 hover:bg-emerald-900/60 text-emerald-300 border border-slate-700 text-[11px] font-bold transition"
+                  >
+                    Feedback
+                  </button>
                   ${teacherEditable ? `
                     <button
                       type="button"
-                      title="Edit Submission"
+                      title="Edit submission"
                       onclick="openEditSubmissionModal('${item.id}')"
-                      class="px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500 text-amber-300 hover:text-slate-950 text-xs font-bold border border-amber-500/30 transition"
+                      class="px-2 py-1 rounded-lg bg-slate-900 hover:bg-amber-900/60 text-amber-300 border border-slate-700 text-[11px] font-bold transition"
                     >
                       Edit
                     </button>
                   ` : ''}
                   <button
                     type="button"
-                    title="Move Up"
+                    title="Move up in queue"
                     onclick="moveEntry('${item.id}', -1)"
                     ${overallIdx === 0 ? 'disabled' : ''}
-                    class="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-700 text-slate-300 disabled:opacity-30 border border-slate-700 transition"
+                    class="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-700 disabled:opacity-40 text-slate-200 border border-slate-700 text-xs font-bold transition"
                   >
                     ↑
                   </button>
                   <button
                     type="button"
-                    title="Move Down"
+                    title="Move down in queue"
                     onclick="moveEntry('${item.id}', 1)"
                     ${overallIdx === queueItems.length - 1 ? 'disabled' : ''}
-                    class="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-700 text-slate-300 disabled:opacity-30 border border-slate-700 transition"
+                    class="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-700 disabled:opacity-40 text-slate-200 border border-slate-700 text-xs font-bold transition"
                   >
                     ↓
                   </button>
                   <button
                     type="button"
-                    title="Delete Entry"
+                    title="Remove job from queue"
                     onclick="deleteEntry('${item.id}')"
-                    class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-600 text-rose-300 hover:text-white text-xs font-bold border border-rose-500/30 transition"
+                    class="px-2 py-1 rounded-lg bg-rose-950/70 hover:bg-rose-700 text-rose-300 hover:text-white border border-rose-800/70 text-[11px] font-bold transition"
                   >
-                    Remove
+                    Delete
                   </button>
                 </div>
               </div>
@@ -3390,8 +4144,40 @@
     }
 
     // =========================================================================
-    // SUBMISSIONS TRACKER TAB & TEACHER-ONLY EXPORTS
+    // SUBMISSIONS TRACKER TAB, SORTING, PAGINATION & TEACHER-ONLY EXPORTS
     // =========================================================================
+    function toggleSubmissionsSort(column) {
+      if (subSortColumn === column) {
+        subSortDirection = subSortDirection === 'asc' ? 'desc' : 'asc';
+      } else {
+        subSortColumn = column;
+        subSortDirection = (column === 'order' || column === 'time' || column === 'duration') ? 'desc' : 'asc';
+      }
+      renderSubmissionsTab();
+    }
+
+    function toggleShowMoreSubmissions() {
+      showAllSubmissions = !showAllSubmissions;
+      renderSubmissionsTab();
+    }
+
+    function updateSortHeaderIndicators() {
+      document.querySelectorAll('.sub-sort-btn').forEach((btn) => {
+        const col = btn.getAttribute('data-sort-col');
+        const ind = btn.querySelector('.sort-indicator');
+        if (!ind) return;
+        if (col === subSortColumn) {
+          ind.textContent = subSortDirection === 'asc' ? '↑' : '↓';
+          ind.className = 'sort-indicator text-[9px] text-indigo-600 font-black';
+          btn.classList.add('text-indigo-700');
+        } else {
+          ind.textContent = '↕';
+          ind.className = 'sort-indicator text-[9px] text-slate-400';
+          btn.classList.remove('text-indigo-700');
+        }
+      });
+    }
+
     function parseDurationToHours(durationStr) {
       const s = String(durationStr || '').toLowerCase().trim();
       if (!s) return 0;
@@ -3450,7 +4236,12 @@
       const filtered = queueItems.filter((item) => {
         if (statusFilter !== 'all' && item.status !== statusFilter) return false;
         if (processFilter !== 'all' && item.process !== processFilter) return false;
-        if (machineFilter !== 'all' && item.machine !== machineFilter) return false;
+        if (machineFilter !== 'all') {
+          const matchesMachine =
+            item.machine === machineFilter ||
+            (machineFilter === 'Flashforge AD5X' && item.machine === 'Flashforge');
+          if (!matchesMachine) return false;
+        }
         if (searchTerm) {
           const hay = `${item.studentId} ${item.studentName} ${item.ftcTeam} ${item.frcTeam} ${item.machine} ${item.filament} ${item.description} ${item.feedback || ''}`.toLowerCase();
           if (!hay.includes(searchTerm)) return false;
@@ -3458,12 +4249,66 @@
         return true;
       });
 
+      // Attach original queue position index before sorting
+      const enriched = filtered.map((item) => {
+        const rosterMatch = rosterList.find((r) => String(r.id).trim() === String(item.studentId).trim());
+        const displayName = rosterMatch ? `${rosterMatch.firstName} ${rosterMatch.lastName}` : item.studentName;
+        const ftc = rosterMatch ? rosterMatch.ftcTeam : item.ftcTeam;
+        const frc = rosterMatch ? rosterMatch.frcTeam : item.frcTeam;
+        const queueNum = queueItems.findIndex((q) => q.id === item.id) + 1;
+        return { item, displayName, ftc, frc, queueNum };
+      });
+
+      const statusRank = { 'In Progress': 1, 'Waiting': 2, 'Completed': 3 };
+      const dir = subSortDirection === 'asc' ? 1 : -1;
+
+      enriched.sort((a, b) => {
+        let cmp = 0;
+        switch (subSortColumn) {
+          case 'order':
+          case 'time':
+            cmp = (a.item.order ?? a.queueNum) - (b.item.order ?? b.queueNum);
+            break;
+          case 'student':
+            cmp = String(a.displayName || '').localeCompare(String(b.displayName || ''));
+            break;
+          case 'teams':
+            cmp = `${a.ftc || ''} ${a.frc || ''}`.trim().localeCompare(`${b.ftc || ''} ${b.frc || ''}`.trim());
+            break;
+          case 'machine':
+            cmp = String(a.item.machine || '').localeCompare(String(b.item.machine || ''));
+            break;
+          case 'duration':
+            cmp = parseDurationToHours(a.item.duration) - parseDurationToHours(b.item.duration);
+            break;
+          case 'material':
+            cmp = String(a.item.filament || '').localeCompare(String(b.item.filament || ''));
+            if (cmp === 0) {
+              cmp = (parseFloat(a.item.filamentAmount) || 0) - (parseFloat(b.item.filamentAmount) || 0);
+            }
+            break;
+          case 'status':
+            cmp = (statusRank[a.item.status] || 9) - (statusRank[b.item.status] || 9);
+            break;
+          default:
+            cmp = (a.item.order ?? a.queueNum) - (b.item.order ?? b.queueNum);
+        }
+        return cmp * dir;
+      });
+
+      updateSortHeaderIndicators();
+
       const managerAllowed = canManageQueue();
       const editableSubmissions = canEditSubmissions();
       const actionsTh = document.getElementById('submissions-actions-th');
       if (actionsTh) actionsTh.classList.toggle('hidden', !editableSubmissions);
 
-      if (filtered.length === 0) {
+      const paginationBar = document.getElementById('submissions-pagination-bar');
+      const paginationInfo = document.getElementById('submissions-pagination-info');
+      const showMoreBtn = document.getElementById('submissions-show-more-btn');
+
+      if (enriched.length === 0) {
+        if (paginationBar) paginationBar.classList.add('hidden');
         tbody.innerHTML = `
           <tr>
             <td colspan="${editableSubmissions ? 11 : 10}" class="py-8 px-4 text-center text-slate-500 font-medium">
@@ -3474,12 +4319,27 @@
         return;
       }
 
-      tbody.innerHTML = filtered.map((item, idx) => {
-        const rosterMatch = rosterList.find((r) => String(r.id).trim() === String(item.studentId).trim());
-        const displayName = rosterMatch ? `${rosterMatch.firstName} ${rosterMatch.lastName}` : item.studentName;
-        const ftc = rosterMatch ? rosterMatch.ftcTeam : item.ftcTeam;
-        const frc = rosterMatch ? rosterMatch.frcTeam : item.frcTeam;
+      const visibleRows = showAllSubmissions ? enriched : enriched.slice(0, SUBMISSIONS_INITIAL_LIMIT);
+
+      if (paginationBar && paginationInfo && showMoreBtn) {
+        if (enriched.length > SUBMISSIONS_INITIAL_LIMIT) {
+          paginationBar.classList.remove('hidden');
+          if (showAllSubmissions) {
+            paginationInfo.textContent = `Showing all ${enriched.length} submissions`;
+            showMoreBtn.textContent = `Show less (Top ${SUBMISSIONS_INITIAL_LIMIT})`;
+          } else {
+            const remaining = enriched.length - SUBMISSIONS_INITIAL_LIMIT;
+            paginationInfo.textContent = `Showing ${visibleRows.length} most recent of ${enriched.length} submissions`;
+            showMoreBtn.textContent = `Show more (${remaining} remaining)`;
+          }
+        } else {
+          paginationBar.classList.add('hidden');
+        }
+      }
+
+      tbody.innerHTML = visibleRows.map(({ item, displayName, ftc, frc, queueNum }) => {
         const isLaser = item.process === 'Laser cutting';
+        const machineLabel = item.machine === 'Flashforge' ? 'Flashforge AD5X' : item.machine;
 
         const statusBadgeMap = {
           'Waiting': 'bg-amber-50 text-amber-800 border-amber-200',
@@ -3489,7 +4349,7 @@
 
         return `
           <tr class="hover:bg-slate-50 transition">
-            <td class="py-2.5 px-2 text-center font-extrabold text-slate-500">${idx + 1}</td>
+            <td class="py-2.5 px-2 text-center font-extrabold text-slate-500">${queueNum}</td>
             <td class="py-2.5 px-2 text-slate-600 whitespace-nowrap">${escapeHtml(item.timestamp || '—')}</td>
             <td class="py-2.5 px-2 leading-tight">
               <div class="font-extrabold text-slate-900">${escapeHtml(displayName)}</div>
@@ -3505,7 +4365,7 @@
             <td class="py-2.5 px-2 leading-tight whitespace-nowrap">
               <div class="inline-flex flex-col gap-0.5">
                 <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold leading-tight ${isLaser ? 'bg-amber-100 text-amber-900' : 'bg-indigo-100 text-indigo-900'}">
-                  ${escapeHtml(item.machine)}
+                  ${escapeHtml(machineLabel)}
                 </span>
                 <span class="text-[10px] font-semibold text-slate-500">
                   ${isLaser ? 'Laser Cut' : '3D Print'}
@@ -3519,8 +4379,22 @@
                 : '<span class="text-slate-400">N/A</span>'}
             </td>
             <td class="py-2.5 px-2 max-w-[230px]">
-              <p class="text-slate-700 leading-snug line-clamp-2" title="${escapeHtml(item.description)}">${escapeHtml(item.description)}</p>
-              ${item.fileName ? `<div class="text-[10px] font-bold text-indigo-600 mt-0.5 truncate" title="${escapeHtml(item.fileName)}">📎 ${escapeHtml(item.fileName)}</div>` : ''}
+              <div class="flex items-start gap-2">
+                ${item.filePreviewUrl ? `
+                  <button
+                    type="button"
+                    onclick="openEntryPreview('${item.id}')"
+                    class="w-11 h-9 rounded-md overflow-hidden border border-slate-300 bg-slate-900 shrink-0 hover:ring-2 hover:ring-indigo-500 transition"
+                    title="Click to view job preview"
+                  >
+                    <img src="${item.filePreviewUrl}" alt="Preview" class="w-full h-full object-contain" />
+                  </button>
+                ` : ''}
+                <div class="min-w-0">
+                  <p class="text-slate-700 leading-snug line-clamp-2" title="${escapeHtml(item.description)}">${escapeHtml(item.description)}</p>
+                  ${item.fileName ? `<div class="text-[10px] font-bold text-indigo-600 mt-0.5 truncate" title="${escapeHtml(item.fileName)}">📎 ${escapeHtml(item.fileName)}</div>` : ''}
+                </div>
+              </div>
             </td>
             <td class="py-2.5 px-2 whitespace-nowrap">
               ${managerAllowed ? `
