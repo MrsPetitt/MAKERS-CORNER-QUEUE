@@ -588,9 +588,43 @@
           <div id="step-2-panel" class="hidden space-y-6 panel-fade">
             <!-- Machine Selection -->
             <div class="space-y-2.5">
-              <label class="block text-sm font-bold text-slate-800">
-                What machine are you using? <span class="text-rose-600">*</span>
-              </label>
+              <div class="flex items-center justify-between gap-2">
+                <label class="block text-sm font-bold text-slate-800">
+                  What machine are you using? <span class="text-rose-600">*</span>
+                </label>
+                <button
+                  type="button"
+                  id="edit-machine-desc-toggle-btn"
+                  onclick="toggleMachineDescEditor()"
+                  class="hidden px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition flex items-center gap-1"
+                >
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                  </svg>
+                  Edit Machine Descriptions
+                </button>
+              </div>
+
+              <!-- Inline Teacher / Student Manager Machine Description Editor -->
+              <div id="machine-desc-editor-panel" class="hidden rounded-xl bg-slate-50 border border-indigo-200 p-3.5 space-y-3 panel-fade">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-extrabold text-slate-800">Customize Machine Descriptions</span>
+                  <button type="button" onclick="resetMachineDescriptions()" class="text-[11px] font-bold text-slate-500 hover:text-rose-600 transition">
+                    Reset Defaults
+                  </button>
+                </div>
+                <div id="machine-desc-editor-fields" class="space-y-2.5">
+                  <!-- Populated dynamically via JS -->
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-1">
+                  <button type="button" onclick="toggleMachineDescEditor(false)" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-200/70 transition">
+                    Cancel
+                  </button>
+                  <button type="button" onclick="saveMachineDescriptions()" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs transition">
+                    Save Descriptions
+                  </button>
+                </div>
+              </div>
 
               <!-- 3D Printing Machines -->
               <div id="machine-grid-3d" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -601,7 +635,7 @@
                   class="machine-option-btn rounded-xl border-2 border-slate-200 p-3.5 text-left hover:border-indigo-400 transition"
                 >
                   <div class="font-extrabold text-slate-900 text-sm">H2D</div>
-                  <div class="text-[11px] text-slate-500 mt-0.5">Bambu Dual-Nozzle</div>
+                  <div id="machine-desc-3d-H2D" class="text-[11px] text-slate-500 mt-0.5 whitespace-pre-line leading-relaxed">Bambu Dual-Nozzle</div>
                 </button>
                 <button
                   type="button"
@@ -610,7 +644,7 @@
                   class="machine-option-btn rounded-xl border-2 border-slate-200 p-3.5 text-left hover:border-indigo-400 transition"
                 >
                   <div class="font-extrabold text-slate-900 text-sm">P1S</div>
-                  <div class="text-[11px] text-slate-500 mt-0.5">Bambu Enclosed + AMS</div>
+                  <div id="machine-desc-3d-P1S" class="text-[11px] text-slate-500 mt-0.5 whitespace-pre-line leading-relaxed">Bambu Enclosed + AMS</div>
                 </button>
                 <button
                   type="button"
@@ -618,13 +652,13 @@
                   onclick="selectMachine('Flashforge AD5X')"
                   class="machine-option-btn rounded-xl border-2 border-slate-200 p-3.5 text-left hover:border-indigo-400 transition"
                 >
-                  <div class="flex items-center justify-between gap-1">
-                    <div class="font-extrabold text-slate-900 text-sm">Flashforge AD5X</div>
-                    <div class="text-[11px] text-slate-500 mt-0.5">0.6 Nozzle</div>
+                  <div class="flex items-start justify-between gap-1.5">
+                    <span class="font-extrabold text-slate-900 text-sm">Flashforge AD5X</span>
+                    <span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300 shrink-0">
+                      TPU only
+                    </span>
                   </div>
-                  <div class="inline-flex items-center mt-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300">
-                    TPU only
-                  </div>
+                  <div id="machine-desc-3d-Flashforge-AD5X" class="text-[11px] text-slate-500 mt-0.5 whitespace-pre-line leading-relaxed">0.6 Nozzle</div>
                 </button>
               </div>
 
@@ -637,7 +671,7 @@
                   class="machine-option-btn rounded-xl border-2 border-slate-200 p-3.5 text-left hover:border-amber-500 transition"
                 >
                   <div class="font-extrabold text-slate-900 text-sm">XTOOL</div>
-                  <div class="text-[11px] text-slate-500 mt-0.5">Dedicated Laser Cutter</div>
+                  <div id="machine-desc-laser-XTOOL" class="text-[11px] text-slate-500 mt-0.5 whitespace-pre-line leading-relaxed">Dedicated Laser Cutter</div>
                 </button>
                 <button
                   type="button"
@@ -646,7 +680,7 @@
                   class="machine-option-btn rounded-xl border-2 border-slate-200 p-3.5 text-left hover:border-amber-500 transition"
                 >
                   <div class="font-extrabold text-slate-900 text-sm">H2D</div>
-                  <div class="text-[11px] text-slate-500 mt-0.5">Laser Module Mode</div>
+                  <div id="machine-desc-laser-H2D" class="text-[11px] text-slate-500 mt-0.5 whitespace-pre-line leading-relaxed">Laser Module Mode</div>
                 </button>
               </div>
 
@@ -1677,19 +1711,19 @@
       queue: 'makers_corner_queue_v2',
       roster: 'makers_corner_roster_v2',
       pins: 'makers_corner_pins_v2',
-      samplesSeeded: 'makers_corner_samples_seeded_v2'
+      samplesSeeded: 'makers_corner_samples_seeded_v2',
+      machineDescs: 'makers_corner_machine_descs_v1'
     };
 
-    let db = null;
-    let auth = null;
-    let currentUser = null;
-    let firestoreOps = null; // Holds dynamically imported Firestore functions
+    const DEFAULT_MACHINE_DESCRIPTIONS = {
+      '3d-H2D': 'Bambu Dual-Nozzle',
+      '3d-P1S': 'Bambu Enclosed + AMS',
+      '3d-Flashforge-AD5X': '0.6 Nozzle',
+      'laser-XTOOL': 'Dedicated Laser Cutter',
+      'laser-H2D': 'Laser Module Mode'
+    };
 
-    const DEFAULT_TEACHER_PIN = '1234';
-    const DEFAULT_MANAGER_PIN = '2468';
-
-    let teacherPinValue = DEFAULT_TEACHER_PIN;
-    let managerPinValue = DEFAULT_MANAGER_PIN;
+    let machineDescriptions = { ...DEFAULT_MACHINE_DESCRIPTIONS };
 
     const DEFAULT_ROSTER = [
       { id: '51608', firstName: 'Riago', lastName: 'Artavia', ftcTeam: 'Knightmares', frcTeam: 'Omega Factor', notes: '' },
@@ -1740,6 +1774,13 @@
     // =========================================================================
     // APPLICATION STATE
     // =========================================================================
+    let teacherPinValue = '1234';
+    let managerPinValue = '2468';
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let firestoreOps = null;
+
     let queueItems = [];
     let rosterList = JSON.parse(JSON.stringify(DEFAULT_ROSTER));
     let activeRole = 'student'; // 'student' | 'manager' | 'teacher'
@@ -1821,6 +1862,17 @@
           if (parsedPins.manager) managerPinValue = String(parsedPins.manager);
         }
 
+        const savedMachineDescs = localStorage.getItem(LOCAL_STORAGE_KEYS.machineDescs);
+        if (savedMachineDescs) {
+          const parsedDescs = JSON.parse(savedMachineDescs);
+          if (parsedDescs && typeof parsedDescs === 'object') {
+            machineDescriptions = { ...DEFAULT_MACHINE_DESCRIPTIONS, ...parsedDescs };
+            if (machineDescriptions['3d-Flashforge-AD5X'] === 'TPU only') {
+              machineDescriptions['3d-Flashforge-AD5X'] = DEFAULT_MACHINE_DESCRIPTIONS['3d-Flashforge-AD5X'];
+            }
+          }
+        }
+
         const savedRoster = localStorage.getItem(LOCAL_STORAGE_KEYS.roster);
         if (savedRoster) {
           const parsedRoster = JSON.parse(savedRoster);
@@ -1856,6 +1908,7 @@
           teacher: teacherPinValue,
           manager: managerPinValue
         }));
+        localStorage.setItem(LOCAL_STORAGE_KEYS.machineDescs, JSON.stringify(machineDescriptions));
       } catch (err) {
         console.warn('Could not persist to localStorage:', err);
       }
@@ -1922,6 +1975,9 @@
           settingsData = initialSettingsSnap.data();
           if (settingsData.teacherPin) teacherPinValue = String(settingsData.teacherPin);
           if (settingsData.managerPin) managerPinValue = String(settingsData.managerPin);
+          if (settingsData.machineDescriptions && typeof settingsData.machineDescriptions === 'object') {
+            machineDescriptions = { ...DEFAULT_MACHINE_DESCRIPTIONS, ...settingsData.machineDescriptions };
+          }
         }
       } catch (err) {
         console.warn('Initial settings read skipped:', err);
@@ -1936,6 +1992,13 @@
           settingsData = docSnap.exists() ? docSnap.data() : {};
           if (settingsData.teacherPin) teacherPinValue = String(settingsData.teacherPin);
           if (settingsData.managerPin) managerPinValue = String(settingsData.managerPin);
+          if (settingsData.machineDescriptions && typeof settingsData.machineDescriptions === 'object') {
+            machineDescriptions = { ...DEFAULT_MACHINE_DESCRIPTIONS, ...settingsData.machineDescriptions };
+            if (machineDescriptions['3d-Flashforge-AD5X'] === 'TPU only') {
+              machineDescriptions['3d-Flashforge-AD5X'] = DEFAULT_MACHINE_DESCRIPTIONS['3d-Flashforge-AD5X'];
+            }
+            applyMachineDescriptionsToUI();
+          }
         },
         (error) => {
           console.error('Settings sync error:', error);
@@ -2099,11 +2162,128 @@
     }
 
     function renderAllViews() {
+      applyMachineDescriptionsToUI();
       renderMachineStatusBar();
       renderQueue();
       renderSubmissionsTab();
       renderRosterTab();
       updateTopBadges();
+    }
+
+    function applyMachineDescriptionsToUI() {
+      Object.keys(DEFAULT_MACHINE_DESCRIPTIONS).forEach((key) => {
+        const el = document.getElementById(`machine-desc-${key}`);
+        if (el) {
+          el.textContent = machineDescriptions[key] ?? DEFAULT_MACHINE_DESCRIPTIONS[key];
+        }
+      });
+    }
+
+    function toggleMachineDescEditor(forceState) {
+      if (!canManageQueue()) return;
+      const panel = document.getElementById('machine-desc-editor-panel');
+      if (!panel) return;
+      const shouldShow = typeof forceState === 'boolean' ? forceState : panel.classList.contains('hidden');
+
+      if (shouldShow) {
+        renderMachineDescEditorFields();
+        panel.classList.remove('hidden');
+      } else {
+        panel.classList.add('hidden');
+      }
+    }
+
+    function renderMachineDescEditorFields() {
+      const container = document.getElementById('machine-desc-editor-fields');
+      if (!container) return;
+
+      const entries = formState.process === 'Laser cutting'
+        ? [
+            { key: 'laser-XTOOL', label: 'XTOOL (Laser Cutting)' },
+            { key: 'laser-H2D', label: 'H2D (Laser Cutting)' }
+          ]
+        : [
+            { key: '3d-H2D', label: 'H2D (3D Printing)' },
+            { key: '3d-P1S', label: 'P1S (3D Printing)' },
+            { key: '3d-Flashforge-AD5X', label: 'Flashforge AD5X (3D Printing)' }
+          ];
+
+      container.innerHTML = entries.map((item) => `
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <label for="edit-machine-desc-${item.key}" class="block text-[11px] font-bold text-slate-700">
+              ${escapeHtml(item.label)}
+            </label>
+            <span class="text-[10px] text-slate-400">Press Enter for new line</span>
+          </div>
+          <textarea
+            id="edit-machine-desc-${item.key}"
+            rows="2"
+            placeholder="${escapeHtml(DEFAULT_MACHINE_DESCRIPTIONS[item.key])}"
+            class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 leading-relaxed"
+          >${escapeHtml(machineDescriptions[item.key] ?? DEFAULT_MACHINE_DESCRIPTIONS[item.key])}</textarea>
+        </div>
+      `).join('');
+    }
+
+    async function saveMachineDescriptions() {
+      if (!canManageQueue()) return;
+      const keys = formState.process === 'Laser cutting'
+        ? ['laser-XTOOL', 'laser-H2D']
+        : ['3d-H2D', '3d-P1S', '3d-Flashforge-AD5X'];
+
+      keys.forEach((key) => {
+        const input = document.getElementById(`edit-machine-desc-${key}`);
+        if (input) {
+          const val = (input.value || '').trim();
+          machineDescriptions[key] = val || DEFAULT_MACHINE_DESCRIPTIONS[key];
+        }
+      });
+
+      applyMachineDescriptionsToUI();
+      saveToLocalStorage();
+      toggleMachineDescEditor(false);
+
+      if (db && currentUser && firestoreOps) {
+        const { doc, setDoc } = firestoreOps;
+        try {
+          const settingsRef = doc(db, 'artifacts', appId, 'public', 'data', 'classroom_settings', 'config');
+          await setDoc(settingsRef, { machineDescriptions }, { merge: true });
+        } catch (err) {
+          console.error('Error syncing machine descriptions to cloud:', err);
+          showToast('Saved locally, but cloud sync failed.', 'error');
+          return;
+        }
+      }
+
+      showToast('Machine descriptions updated.', 'success');
+    }
+
+    async function resetMachineDescriptions() {
+      if (!canManageQueue()) return;
+      const keys = formState.process === 'Laser cutting'
+        ? ['laser-XTOOL', 'laser-H2D']
+        : ['3d-H2D', '3d-P1S', '3d-Flashforge-AD5X'];
+
+      keys.forEach((key) => {
+        machineDescriptions[key] = DEFAULT_MACHINE_DESCRIPTIONS[key];
+      });
+
+      renderMachineDescEditorFields();
+      applyMachineDescriptionsToUI();
+      saveToLocalStorage();
+
+      if (db && currentUser && firestoreOps) {
+        const { doc, setDoc } = firestoreOps;
+        try {
+          const settingsRef = doc(db, 'artifacts', appId, 'public', 'data', 'classroom_settings', 'config');
+          await setDoc(settingsRef, { machineDescriptions }, { merge: true });
+        } catch (err) {
+          console.error('Error resetting machine descriptions in cloud:', err);
+        }
+      }
+
+      showToast('Machine descriptions reset to defaults.', 'info');
     }
 
     function updateTopBadges() {
@@ -2377,6 +2557,9 @@
 
       // Teacher-only exports, submission editing & roster editing controls
       const isTeacher = canExportData();
+      const editMachineDescBtn = document.getElementById('edit-machine-desc-toggle-btn');
+      if (editMachineDescBtn) editMachineDescBtn.classList.toggle('hidden', !canManageQueue());
+      if (!canManageQueue()) toggleMachineDescEditor(false);
       if (queueExportBtn) queueExportBtn.classList.toggle('hidden', !isTeacher);
       if (subExportControls) subExportControls.classList.toggle('hidden', !isTeacher);
       if (subActionsTh) subActionsTh.classList.toggle('hidden', !canEditSubmissions());
@@ -2873,6 +3056,10 @@
       }
 
       refreshMachineSelectionUI();
+      applyMachineDescriptionsToUI();
+      if (!document.getElementById('machine-desc-editor-panel').classList.contains('hidden')) {
+        renderMachineDescEditorFields();
+      }
       updateStepperUI(2);
       showFormPanel('step-2-panel');
     }
