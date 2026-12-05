@@ -278,6 +278,30 @@
           </div>
         </div>
 
+        <!-- Submission Date & Time -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="edit-sub-date" class="block text-xs font-bold text-slate-700 mb-1">
+              Submission Date
+            </label>
+            <input
+              id="edit-sub-date"
+              type="date"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+          <div>
+            <label for="edit-sub-time" class="block text-xs font-bold text-slate-700 mb-1">
+              Submission Time
+            </label>
+            <input
+              id="edit-sub-time"
+              type="time"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+        </div>
+
         <!-- 3D Printing Specific Filament & Grams -->
         <div id="edit-sub-3d-fields" class="space-y-3 rounded-xl bg-slate-50 border border-slate-200 p-3.5">
           <div>
@@ -523,9 +547,63 @@
 
             <!-- Process Choice Cards -->
             <div class="space-y-2.5">
-              <label class="block text-sm font-bold text-slate-800">
-                Are you 3D printing or laser cutting? <span class="text-rose-600">*</span>
-              </label>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label class="block text-sm font-bold text-slate-800">
+                  Are you 3D printing or laser cutting? <span class="text-rose-600">*</span>
+                </label>
+                <button
+                  type="button"
+                  id="edit-step1-desc-toggle-btn"
+                  onclick="toggleStep1DescEditor()"
+                  class="hidden px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition inline-flex items-center gap-1"
+                >
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                  </svg>
+                  Edit Process Descriptions
+                </button>
+              </div>
+
+              <!-- Inline Teacher Mode: Edit Step 1 Process Descriptions -->
+              <div id="step1-desc-editor-panel" class="hidden rounded-xl bg-slate-50 border border-indigo-200 p-3.5 space-y-3 panel-fade">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-extrabold text-slate-800">Customize Step 1 Process Descriptions</span>
+                  <button type="button" onclick="resetFlowTextSection('step1')" class="text-[11px] font-bold text-slate-500 hover:text-rose-600 transition">
+                    Reset Defaults
+                  </button>
+                </div>
+                <div class="space-y-2.5">
+                  <div>
+                    <label for="edit-step1-3d-desc" class="block text-[11px] font-bold text-slate-700 mb-1">
+                      3D Printing Description
+                    </label>
+                    <textarea
+                      id="edit-step1-3d-desc"
+                      rows="2"
+                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    ></textarea>
+                  </div>
+                  <div>
+                    <label for="edit-step1-laser-desc" class="block text-[11px] font-bold text-slate-700 mb-1">
+                      Laser Cutting Description
+                    </label>
+                    <textarea
+                      id="edit-step1-laser-desc"
+                      rows="2"
+                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    ></textarea>
+                  </div>
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-1">
+                  <button type="button" onclick="toggleStep1DescEditor(false)" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-200/70 transition">
+                    Cancel
+                  </button>
+                  <button type="button" onclick="saveStep1Descriptions()" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs transition">
+                    Save Descriptions
+                  </button>
+                </div>
+              </div>
+
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <!-- 3D Printing Card -->
                 <button
@@ -541,7 +619,7 @@
                   </div>
                   <div>
                     <div class="font-extrabold text-slate-900 text-base">3D printing</div>
-                    <p class="text-xs text-slate-500 mt-0.5">H2D, P1S, or Flashforge AD5X (TPU only) • Upload sliced 3D file &amp; select filament</p>
+                    <p id="step1-3d-desc-text" class="text-xs text-slate-500 mt-0.5 whitespace-pre-line">H2D, P1S, or Flashforge AD5X (TPU only) • Upload sliced 3D file &amp; select filament</p>
                   </div>
                 </button>
 
@@ -559,7 +637,7 @@
                   </div>
                   <div>
                     <div class="font-extrabold text-slate-900 text-base">Laser cutting</div>
-                    <p class="text-xs text-slate-500 mt-0.5">XTOOL or H2D laser mode • Safety procedures &amp; material details required</p>
+                    <p id="step1-laser-desc-text" class="text-xs text-slate-500 mt-0.5 whitespace-pre-line">XTOOL or H2D laser mode • Safety procedures &amp; material details required</p>
                   </div>
                 </button>
               </div>
@@ -939,21 +1017,82 @@
 
             <!-- Rules & Reminders Box -->
             <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 sm:p-5 space-y-3">
-              <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
-                <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                Rules &amp; Reminders
-              </h3>
-              <p class="text-xs font-semibold text-slate-700">
-                Check that you are using the correct software (Bambu or Orca)
-              </p>
-              <div class="text-xs text-slate-700 space-y-1">
-                <p class="font-bold text-slate-800">For printing on the H2D or P1S:</p>
-                <ul class="list-disc pl-5 space-y-1">
-                  <li>Have the correct device selected for your print</li>
-                  <li>Have the correct filament set for the AMS</li>
-                </ul>
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+                  <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  Rules &amp; Reminders
+                </h3>
+                <button
+                  type="button"
+                  id="edit-3d-rules-toggle-btn"
+                  onclick="toggle3DRulesEditor()"
+                  class="hidden px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition inline-flex items-center gap-1"
+                >
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                  </svg>
+                  Edit Rules &amp; Reminders
+                </button>
+              </div>
+
+              <!-- Inline Teacher Mode: Edit 3D Rules & Reminders -->
+              <div id="rules-3d-editor-panel" class="hidden rounded-xl bg-white border border-indigo-200 p-3.5 space-y-2.5 panel-fade">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-extrabold text-slate-800">Customize 3D Printing Rules &amp; Reminders</span>
+                  <button type="button" onclick="resetFlowTextSection('rules3d')" class="text-[11px] font-bold text-slate-500 hover:text-rose-600 transition">
+                    Reset Defaults
+                  </button>
+                </div>
+                <div>
+                  <label for="edit-rules-3d-lead" class="block text-[11px] font-bold text-slate-700 mb-1">Lead Reminder</label>
+                  <input
+                    id="edit-rules-3d-lead"
+                    type="text"
+                    class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                </div>
+                <div>
+                  <label for="edit-rules-3d-subheading" class="block text-[11px] font-bold text-slate-700 mb-1">Bullet Section Heading</label>
+                  <input
+                    id="edit-rules-3d-subheading"
+                    type="text"
+                    class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                </div>
+                <div>
+                  <div class="flex items-center justify-between mb-1">
+                    <label for="edit-rules-3d-bullets" class="block text-[11px] font-bold text-slate-700">Bullet Points</label>
+                    <span class="text-[10px] text-slate-400">One bullet per line</span>
+                  </div>
+                  <textarea
+                    id="edit-rules-3d-bullets"
+                    rows="3"
+                    class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 leading-relaxed"
+                  ></textarea>
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-1">
+                  <button type="button" onclick="toggle3DRulesEditor(false)" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100 transition">
+                    Cancel
+                  </button>
+                  <button type="button" onclick="save3DRulesContent()" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs transition">
+                    Save Rules
+                  </button>
+                </div>
+              </div>
+
+              <div id="rules-3d-display-content" class="space-y-2">
+                <p id="rules-3d-lead-text" class="text-xs font-semibold text-slate-700">
+                  Check that you are using the correct software (Bambu or Orca)
+                </p>
+                <div class="text-xs text-slate-700 space-y-1">
+                  <p id="rules-3d-subheading-text" class="font-bold text-slate-800">For printing on the H2D or P1S:</p>
+                  <ul id="rules-3d-bullets-list" class="list-disc pl-5 space-y-1">
+                    <li>Have the correct device selected for your print</li>
+                    <li>Have the correct filament set for the AMS</li>
+                  </ul>
+                </div>
               </div>
 
               <label class="flex items-start gap-3 pt-2 border-t border-slate-200 cursor-pointer">
@@ -1007,8 +1146,51 @@
 
             <!-- Safety Procedures & Rules List -->
             <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:p-5 space-y-3">
-              <h3 class="text-sm font-extrabold text-slate-900">Safety Procedures &amp; Rules</h3>
-              <ul class="list-disc pl-5 space-y-1.5 text-xs text-slate-700 font-medium">
+              <div class="flex items-center justify-between gap-2">
+                <h3 class="text-sm font-extrabold text-slate-900">Safety Procedures &amp; Rules</h3>
+                <button
+                  type="button"
+                  id="edit-laser-rules-toggle-btn"
+                  onclick="toggleLaserRulesEditor()"
+                  class="hidden px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-100 hover:bg-amber-200/80 text-amber-900 border border-amber-300 transition inline-flex items-center gap-1"
+                >
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                  </svg>
+                  Edit Safety Rules
+                </button>
+              </div>
+
+              <!-- Inline Teacher Mode: Edit Laser Safety Procedures & Rules -->
+              <div id="rules-laser-editor-panel" class="hidden rounded-xl bg-white border border-amber-300 p-3.5 space-y-2.5 panel-fade">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-extrabold text-slate-800">Customize Laser Safety Procedures &amp; Rules</span>
+                  <button type="button" onclick="resetFlowTextSection('rulesLaser')" class="text-[11px] font-bold text-slate-500 hover:text-rose-600 transition">
+                    Reset Defaults
+                  </button>
+                </div>
+                <div>
+                  <div class="flex items-center justify-between mb-1">
+                    <label for="edit-rules-laser-bullets" class="block text-[11px] font-bold text-slate-700">Safety Rules List</label>
+                    <span class="text-[10px] text-slate-400">One rule per line</span>
+                  </div>
+                  <textarea
+                    id="edit-rules-laser-bullets"
+                    rows="7"
+                    class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500 leading-relaxed"
+                  ></textarea>
+                </div>
+                <div class="flex items-center justify-end gap-2 pt-1">
+                  <button type="button" onclick="toggleLaserRulesEditor(false)" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100 transition">
+                    Cancel
+                  </button>
+                  <button type="button" onclick="saveLaserRulesContent()" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white shadow-xs transition">
+                    Save Safety Rules
+                  </button>
+                </div>
+              </div>
+
+              <ul id="rules-laser-bullets-list" class="list-disc pl-5 space-y-1.5 text-xs text-slate-700 font-medium">
                 <li>After every single job, clean out the build plate and pan.</li>
                 <li>If you have not used the laser cutter, ask Ben or Seth for help and do not start a cut alone.</li>
                 <li>If you are unsure of any settings, ask for help and do not start a cut alone.</li>
@@ -1114,20 +1296,44 @@
                 <span id="confirm-machine" class="text-xs font-extrabold text-slate-900">—</span>
               </div>
               <div class="flex items-center justify-between border-b border-slate-200 pb-2">
-                <span class="text-xs font-semibold text-slate-500">Estimated Time</span>
+                <span class="text-xs font-semibold text-slate-500">Estimated Duration</span>
                 <span id="confirm-duration" class="text-xs font-extrabold text-slate-900">—</span>
               </div>
-              <div id="confirm-filament-row" class="hidden flex items-center justify-between border-b border-slate-200 pb-2">
-                <span class="text-xs font-semibold text-slate-500">Material &amp; Grams</span>
+              <div id="confirm-filament-row" class="flex items-center justify-between border-b border-slate-200 pb-2">
+                <span class="text-xs font-semibold text-slate-500">Material &amp; Amount</span>
                 <span id="confirm-filament" class="text-xs font-extrabold text-slate-900">—</span>
               </div>
               <div id="confirm-file-row" class="hidden flex items-center justify-between">
-                <span class="text-xs font-semibold text-slate-500">Attached 3D File</span>
-                <span id="confirm-file" class="text-xs font-bold text-indigo-600 truncate max-w-[180px]">—</span>
+                <span class="text-xs font-semibold text-slate-500">Attached File</span>
+                <span id="confirm-file" class="text-xs font-extrabold text-indigo-700 truncate max-w-[200px]">—</span>
               </div>
             </div>
 
-            <div class="pt-2">
+            <div id="confirm-countdown-banner" class="max-w-md mx-auto rounded-xl bg-indigo-50 border border-indigo-200 px-3.5 py-2 text-xs font-semibold text-indigo-800 flex items-center justify-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-indigo-500 animate-ping"></span>
+              <span id="confirm-countdown-text">Returning to Step 1 in 90s...</span>
+            </div>
+
+            <div class="pt-1 flex flex-wrap items-center justify-center gap-2.5">
+              <button
+                type="button"
+                id="step4-undo-btn"
+                onclick="undoLastSubmission()"
+                class="hidden px-5 py-2.5 rounded-xl border border-rose-300 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs sm:text-sm transition flex items-center gap-1.5"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
+                </svg>
+                Undo Submission
+              </button>
+              <button
+                type="button"
+                id="step4-teacher-back-btn"
+                onclick="goBackFromConfirmation()"
+                class="hidden px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 font-bold text-xs sm:text-sm transition"
+              >
+                ← Back to Step 3
+              </button>
               <button
                 type="button"
                 onclick="resetForm()"
@@ -1495,7 +1701,7 @@
                 </th>
                 <th class="py-2.5 px-2 whitespace-nowrap">
                   <button type="button" onclick="toggleSubmissionsSort('time')" data-sort-col="time" class="sub-sort-btn inline-flex items-center gap-1 hover:text-indigo-700 transition">
-                    <span>Time</span><span class="sort-indicator text-[9px] text-slate-400">↕</span>
+                    <span>Date &amp; Time</span><span class="sort-indicator text-[9px] text-slate-400">↕</span>
                   </button>
                 </th>
                 <th class="py-2.5 px-2">
@@ -1581,8 +1787,24 @@
               <span class="tracker-teacher-label">Teacher Mode (Mrs. P)</span>
             </button>
 
-            <!-- Teacher-Only Roster CSV Import -->
-            <div id="roster-teacher-import-wrap" class="hidden">
+            <!-- Teacher-Only Roster Sync & CSV Import -->
+            <div id="roster-teacher-import-wrap" class="hidden flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onclick="clearAllRosterNotes()"
+                class="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition"
+                title="Erase all notes for every student on the roster"
+              >
+                Clear All Notes
+              </button>
+              <button
+                type="button"
+                onclick="syncDefaultRosterToCloud()"
+                class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition"
+                title="Replace classroom roster with the updated 2026-27 Google Sheet roster"
+              >
+                Load 2026-27 Roster
+              </button>
               <input
                 id="roster-csv-input"
                 type="file"
@@ -1709,10 +1931,11 @@
 
     const LOCAL_STORAGE_KEYS = {
       queue: 'makers_corner_queue_v2',
-      roster: 'makers_corner_roster_v2',
+      roster: 'makers_corner_roster_v3',
       pins: 'makers_corner_pins_v2',
       samplesSeeded: 'makers_corner_samples_seeded_v2',
-      machineDescs: 'makers_corner_machine_descs_v1'
+      machineDescs: 'makers_corner_machine_descs_v1',
+      flowContent: 'makers_corner_flow_content_v1'
     };
 
     const DEFAULT_MACHINE_DESCRIPTIONS = {
@@ -1723,7 +1946,33 @@
       'laser-H2D': 'Laser Module Mode'
     };
 
+    const DEFAULT_FLOW_CONTENT = {
+      step1Desc3D: 'H2D, P1S, or Flashforge AD5X (TPU only) • Upload sliced 3D file & select filament',
+      step1DescLaser: 'XTOOL or H2D laser mode • Safety procedures & material details required',
+      rules3DLead: 'Check that you are using the correct software (Bambu or Orca)',
+      rules3DSubheading: 'For printing on the H2D or P1S:',
+      rules3DBullets: [
+        'Have the correct device selected for your print',
+        'Have the correct filament set for the AMS'
+      ],
+      rulesLaserBullets: [
+        'After every single job, clean out the build plate and pan.',
+        'If you have not used the laser cutter, ask Ben or Seth for help and do not start a cut alone.',
+        'If you are unsure of any settings, ask for help and do not start a cut alone.',
+        'Leave the door shut while it is working; the laser will damage your eyes!',
+        'Turn off the machine before you walk away!',
+        'Do not crowd around the laser cutter; a maximum of two students may monitor a cut at one time.',
+        'People crowding around the maker’s corner will be told to leave.',
+        'No horseplay in the maker’s corner.'
+      ]
+    };
+
     let machineDescriptions = { ...DEFAULT_MACHINE_DESCRIPTIONS };
+    let flowContent = JSON.parse(JSON.stringify(DEFAULT_FLOW_CONTENT));
+    let confirmRedirectTimerId = null;
+    let confirmCountdownIntervalId = null;
+    let confirmSecondsRemaining = 90;
+    let lastSubmittedEntryId = null;
 
     const DEFAULT_ROSTER = [
       { id: '51608', firstName: 'Riago', lastName: 'Artavia', ftcTeam: 'Knightmares', frcTeam: 'Omega Factor', notes: '' },
@@ -1873,6 +2122,17 @@
           }
         }
 
+        const savedFlowContent = localStorage.getItem(LOCAL_STORAGE_KEYS.flowContent);
+        if (savedFlowContent) {
+          const parsedFlow = JSON.parse(savedFlowContent);
+          if (parsedFlow && typeof parsedFlow === 'object') {
+            flowContent = {
+              ...JSON.parse(JSON.stringify(DEFAULT_FLOW_CONTENT)),
+              ...parsedFlow
+            };
+          }
+        }
+
         const savedRoster = localStorage.getItem(LOCAL_STORAGE_KEYS.roster);
         if (savedRoster) {
           const parsedRoster = JSON.parse(savedRoster);
@@ -1909,6 +2169,7 @@
           manager: managerPinValue
         }));
         localStorage.setItem(LOCAL_STORAGE_KEYS.machineDescs, JSON.stringify(machineDescriptions));
+        localStorage.setItem(LOCAL_STORAGE_KEYS.flowContent, JSON.stringify(flowContent));
       } catch (err) {
         console.warn('Could not persist to localStorage:', err);
       }
@@ -1978,6 +2239,9 @@
           if (settingsData.machineDescriptions && typeof settingsData.machineDescriptions === 'object') {
             machineDescriptions = { ...DEFAULT_MACHINE_DESCRIPTIONS, ...settingsData.machineDescriptions };
           }
+          if (settingsData.flowContent && typeof settingsData.flowContent === 'object') {
+            flowContent = { ...JSON.parse(JSON.stringify(DEFAULT_FLOW_CONTENT)), ...settingsData.flowContent };
+          }
         }
       } catch (err) {
         console.warn('Initial settings read skipped:', err);
@@ -1998,6 +2262,10 @@
               machineDescriptions['3d-Flashforge-AD5X'] = DEFAULT_MACHINE_DESCRIPTIONS['3d-Flashforge-AD5X'];
             }
             applyMachineDescriptionsToUI();
+          }
+          if (settingsData.flowContent && typeof settingsData.flowContent === 'object') {
+            flowContent = { ...JSON.parse(JSON.stringify(DEFAULT_FLOW_CONTENT)), ...settingsData.flowContent };
+            applyFlowContentToUI();
           }
         },
         (error) => {
@@ -2040,7 +2308,19 @@
             students.push({ id: docSnap.id, ...docSnap.data() });
           });
 
-          students.sort((a, b) => String(a.lastName || '').localeCompare(String(b.lastName || '')));
+          const defaultOrderMap = new Map(
+            DEFAULT_ROSTER.map((student, idx) => [String(student.id).trim(), idx])
+          );
+          students.sort((a, b) => {
+            const idxA = defaultOrderMap.has(String(a.id).trim())
+              ? defaultOrderMap.get(String(a.id).trim())
+              : (a.rosterOrder ?? Number.MAX_SAFE_INTEGER);
+            const idxB = defaultOrderMap.has(String(b.id).trim())
+              ? defaultOrderMap.get(String(b.id).trim())
+              : (b.rosterOrder ?? Number.MAX_SAFE_INTEGER);
+            if (idxA !== idxB) return idxA - idxB;
+            return String(a.lastName || '').localeCompare(String(b.lastName || ''));
+          });
 
           if (!initialRosterCheckDone) {
             initialRosterCheckDone = true;
@@ -2065,6 +2345,7 @@
 
     function getSampleEntries() {
       const baseOrder = 1000;
+      const sampleDate = formatDateLabel(new Date());
       return [
         {
           id: 'sample-1',
@@ -2084,7 +2365,8 @@
           fileDataUrl: '',
           status: 'In Progress',
           feedback: '',
-          timestamp: '10:15 AM',
+          timestamp: `${sampleDate} • 10:15 AM`,
+          submittedAtMs: baseOrder + 1,
           isSample: true
         },
         {
@@ -2105,7 +2387,8 @@
           fileDataUrl: '',
           status: 'Waiting',
           feedback: '',
-          timestamp: '10:32 AM',
+          timestamp: `${sampleDate} • 10:32 AM`,
+          submittedAtMs: baseOrder + 2,
           isSample: true
         },
         {
@@ -2126,7 +2409,8 @@
           fileDataUrl: '',
           status: 'Waiting',
           feedback: '',
-          timestamp: '10:44 AM',
+          timestamp: `${sampleDate} • 10:44 AM`,
+          submittedAtMs: baseOrder + 3,
           isSample: true
         }
       ];
@@ -2152,22 +2436,219 @@
       const { doc, setDoc } = firestoreOps;
       try {
         await setDoc(settingsRef, { rosterSeeded: true }, { merge: true });
-        for (const student of DEFAULT_ROSTER) {
+        for (let idx = 0; idx < DEFAULT_ROSTER.length; idx++) {
+          const student = DEFAULT_ROSTER[idx];
           const studentRef = doc(db, 'artifacts', appId, 'public', 'data', 'roster_students', String(student.id));
-          await setDoc(studentRef, student);
+          await setDoc(studentRef, { ...student, rosterOrder: idx });
         }
       } catch (err) {
         console.error('Error seeding default roster:', err);
       }
     }
 
+    async function syncDefaultRosterToCloud() {
+      if (!canEditRoster()) return;
+      const existingIds = rosterList.map((s) => String(s.id).trim());
+      const defaultIds = new Set(DEFAULT_ROSTER.map((s) => String(s.id).trim()));
+
+      rosterList = DEFAULT_ROSTER.map((student, idx) => ({
+        ...student,
+        rosterOrder: idx
+      }));
+      saveToLocalStorage();
+      populateTeamFilterDropdowns();
+      renderAllViews();
+
+      if (db && currentUser && firestoreOps) {
+        const { doc, setDoc, deleteDoc } = firestoreOps;
+        try {
+          const settingsRef = doc(db, 'artifacts', appId, 'public', 'data', 'classroom_settings', 'config');
+          await setDoc(settingsRef, { rosterSeeded: true }, { merge: true });
+          for (const oldId of existingIds) {
+            if (oldId && !defaultIds.has(oldId)) {
+              await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'roster_students', oldId));
+            }
+          }
+          for (let idx = 0; idx < DEFAULT_ROSTER.length; idx++) {
+            const student = DEFAULT_ROSTER[idx];
+            await setDoc(
+              doc(db, 'artifacts', appId, 'public', 'data', 'roster_students', String(student.id)),
+              { ...student, rosterOrder: idx }
+            );
+          }
+        } catch (err) {
+          console.error('Error syncing 2026-27 roster to cloud:', err);
+          showToast('Updated locally, but cloud sync failed.', 'error');
+          return;
+        }
+      }
+
+      showToast('Updated classroom roster to the 2026-27 spreadsheet (43 students).', 'success');
+    }
+
     function renderAllViews() {
       applyMachineDescriptionsToUI();
+      applyFlowContentToUI();
       renderMachineStatusBar();
       renderQueue();
       renderSubmissionsTab();
       renderRosterTab();
       updateTopBadges();
+    }
+
+    function applyFlowContentToUI() {
+      const desc3dEl = document.getElementById('step1-3d-desc-text');
+      const descLaserEl = document.getElementById('step1-laser-desc-text');
+      const rules3dLeadEl = document.getElementById('rules-3d-lead-text');
+      const rules3dSubEl = document.getElementById('rules-3d-subheading-text');
+      const rules3dListEl = document.getElementById('rules-3d-bullets-list');
+      const rulesLaserListEl = document.getElementById('rules-laser-bullets-list');
+
+      if (desc3dEl) desc3dEl.textContent = flowContent.step1Desc3D || DEFAULT_FLOW_CONTENT.step1Desc3D;
+      if (descLaserEl) descLaserEl.textContent = flowContent.step1DescLaser || DEFAULT_FLOW_CONTENT.step1DescLaser;
+      if (rules3dLeadEl) rules3dLeadEl.textContent = flowContent.rules3DLead || DEFAULT_FLOW_CONTENT.rules3DLead;
+      if (rules3dSubEl) rules3dSubEl.textContent = flowContent.rules3DSubheading || DEFAULT_FLOW_CONTENT.rules3DSubheading;
+
+      if (rules3dListEl) {
+        const bullets = Array.isArray(flowContent.rules3DBullets) && flowContent.rules3DBullets.length > 0
+          ? flowContent.rules3DBullets
+          : DEFAULT_FLOW_CONTENT.rules3DBullets;
+        rules3dListEl.innerHTML = bullets.map((b) => `<li>${escapeHtml(b)}</li>`).join('');
+      }
+
+      if (rulesLaserListEl) {
+        const bullets = Array.isArray(flowContent.rulesLaserBullets) && flowContent.rulesLaserBullets.length > 0
+          ? flowContent.rulesLaserBullets
+          : DEFAULT_FLOW_CONTENT.rulesLaserBullets;
+        rulesLaserListEl.innerHTML = bullets.map((b) => `<li>${escapeHtml(b)}</li>`).join('');
+      }
+    }
+
+    async function persistFlowContentToCloud() {
+      saveToLocalStorage();
+      if (db && currentUser && firestoreOps) {
+        const { doc, setDoc } = firestoreOps;
+        try {
+          const settingsRef = doc(db, 'artifacts', appId, 'public', 'data', 'classroom_settings', 'config');
+          await setDoc(settingsRef, { flowContent }, { merge: true });
+        } catch (err) {
+          console.error('Error syncing flow content to cloud:', err);
+          showToast('Saved locally, but cloud sync failed.', 'error');
+        }
+      }
+    }
+
+    function toggleStep1DescEditor(forceState) {
+      if (!canEditSubmissions()) return;
+      const panel = document.getElementById('step1-desc-editor-panel');
+      if (!panel) return;
+      const shouldShow = typeof forceState === 'boolean' ? forceState : panel.classList.contains('hidden');
+      if (shouldShow) {
+        document.getElementById('edit-step1-3d-desc').value = flowContent.step1Desc3D || DEFAULT_FLOW_CONTENT.step1Desc3D;
+        document.getElementById('edit-step1-laser-desc').value = flowContent.step1DescLaser || DEFAULT_FLOW_CONTENT.step1DescLaser;
+        panel.classList.remove('hidden');
+      } else {
+        panel.classList.add('hidden');
+      }
+    }
+
+    async function saveStep1Descriptions() {
+      if (!canEditSubmissions()) return;
+      const val3d = (document.getElementById('edit-step1-3d-desc').value || '').trim();
+      const valLaser = (document.getElementById('edit-step1-laser-desc').value || '').trim();
+      flowContent.step1Desc3D = val3d || DEFAULT_FLOW_CONTENT.step1Desc3D;
+      flowContent.step1DescLaser = valLaser || DEFAULT_FLOW_CONTENT.step1DescLaser;
+      applyFlowContentToUI();
+      toggleStep1DescEditor(false);
+      await persistFlowContentToCloud();
+      showToast('Step 1 process descriptions updated.', 'success');
+    }
+
+    function toggle3DRulesEditor(forceState) {
+      if (!canEditSubmissions()) return;
+      const panel = document.getElementById('rules-3d-editor-panel');
+      if (!panel) return;
+      const shouldShow = typeof forceState === 'boolean' ? forceState : panel.classList.contains('hidden');
+      if (shouldShow) {
+        document.getElementById('edit-rules-3d-lead').value = flowContent.rules3DLead || DEFAULT_FLOW_CONTENT.rules3DLead;
+        document.getElementById('edit-rules-3d-subheading').value = flowContent.rules3DSubheading || DEFAULT_FLOW_CONTENT.rules3DSubheading;
+        const bullets = Array.isArray(flowContent.rules3DBullets) ? flowContent.rules3DBullets : DEFAULT_FLOW_CONTENT.rules3DBullets;
+        document.getElementById('edit-rules-3d-bullets').value = bullets.join('\n');
+        panel.classList.remove('hidden');
+      } else {
+        panel.classList.add('hidden');
+      }
+    }
+
+    async function save3DRulesContent() {
+      if (!canEditSubmissions()) return;
+      const lead = (document.getElementById('edit-rules-3d-lead').value || '').trim();
+      const subheading = (document.getElementById('edit-rules-3d-subheading').value || '').trim();
+      const bullets = (document.getElementById('edit-rules-3d-bullets').value || '')
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter(Boolean);
+
+      flowContent.rules3DLead = lead || DEFAULT_FLOW_CONTENT.rules3DLead;
+      flowContent.rules3DSubheading = subheading || DEFAULT_FLOW_CONTENT.rules3DSubheading;
+      flowContent.rules3DBullets = bullets.length > 0 ? bullets : [...DEFAULT_FLOW_CONTENT.rules3DBullets];
+
+      applyFlowContentToUI();
+      toggle3DRulesEditor(false);
+      await persistFlowContentToCloud();
+      showToast('3D Printing Rules & Reminders updated.', 'success');
+    }
+
+    function toggleLaserRulesEditor(forceState) {
+      if (!canEditSubmissions()) return;
+      const panel = document.getElementById('rules-laser-editor-panel');
+      if (!panel) return;
+      const shouldShow = typeof forceState === 'boolean' ? forceState : panel.classList.contains('hidden');
+      if (shouldShow) {
+        const bullets = Array.isArray(flowContent.rulesLaserBullets) ? flowContent.rulesLaserBullets : DEFAULT_FLOW_CONTENT.rulesLaserBullets;
+        document.getElementById('edit-rules-laser-bullets').value = bullets.join('\n');
+        panel.classList.remove('hidden');
+      } else {
+        panel.classList.add('hidden');
+      }
+    }
+
+    async function saveLaserRulesContent() {
+      if (!canEditSubmissions()) return;
+      const bullets = (document.getElementById('edit-rules-laser-bullets').value || '')
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter(Boolean);
+
+      flowContent.rulesLaserBullets = bullets.length > 0 ? bullets : [...DEFAULT_FLOW_CONTENT.rulesLaserBullets];
+
+      applyFlowContentToUI();
+      toggleLaserRulesEditor(false);
+      await persistFlowContentToCloud();
+      showToast('Laser Safety Procedures & Rules updated.', 'success');
+    }
+
+    async function resetFlowTextSection(sectionKey) {
+      if (!canEditSubmissions()) return;
+      if (sectionKey === 'step1') {
+        flowContent.step1Desc3D = DEFAULT_FLOW_CONTENT.step1Desc3D;
+        flowContent.step1DescLaser = DEFAULT_FLOW_CONTENT.step1DescLaser;
+        document.getElementById('edit-step1-3d-desc').value = flowContent.step1Desc3D;
+        document.getElementById('edit-step1-laser-desc').value = flowContent.step1DescLaser;
+      } else if (sectionKey === 'rules3d') {
+        flowContent.rules3DLead = DEFAULT_FLOW_CONTENT.rules3DLead;
+        flowContent.rules3DSubheading = DEFAULT_FLOW_CONTENT.rules3DSubheading;
+        flowContent.rules3DBullets = [...DEFAULT_FLOW_CONTENT.rules3DBullets];
+        document.getElementById('edit-rules-3d-lead').value = flowContent.rules3DLead;
+        document.getElementById('edit-rules-3d-subheading').value = flowContent.rules3DSubheading;
+        document.getElementById('edit-rules-3d-bullets').value = flowContent.rules3DBullets.join('\n');
+      } else if (sectionKey === 'rulesLaser') {
+        flowContent.rulesLaserBullets = [...DEFAULT_FLOW_CONTENT.rulesLaserBullets];
+        document.getElementById('edit-rules-laser-bullets').value = flowContent.rulesLaserBullets.join('\n');
+      }
+      applyFlowContentToUI();
+      await persistFlowContentToCloud();
+      showToast('Reset to classroom defaults.', 'info');
     }
 
     function applyMachineDescriptionsToUI() {
@@ -2321,20 +2802,17 @@
     }
 
     function filterQueueByMachine(machineKey) {
-      // If already on the Live Queue tab and clicking the active machine pill, clear the filter
       if (currentWorkspaceTab === 'queue' && currentMachineFilter === machineKey) {
         clearMachineFilter();
         return;
       }
 
       currentMachineFilter = machineKey;
-      // Reset process filter to All so jobs for the chosen machine are never hidden by a conflicting process filter
       setProcessFilter('all');
       switchWorkspaceTab('queue');
       renderMachineStatusBar();
       renderQueue();
 
-      // On smaller screens, bring the filtered Live Classroom Queue into view
       if (window.innerWidth < 1024) {
         const liveQueueEl = document.getElementById('live-queue-section');
         if (liveQueueEl) {
@@ -2519,11 +2997,9 @@
       const rosterActionsTh = document.getElementById('roster-actions-th');
       const pinTargetSelect = document.getElementById('pin-change-target-select');
 
-      // Reset PIN change & confirm strips
       document.getElementById('pin-change-strip').classList.add('hidden');
       cancelTeacherConfirm();
 
-      // Update button labels across Queue & Tracker tabs
       const mgrText = role === 'manager' ? 'Lock Manager' : 'Student Manager';
       const tchText = role === 'teacher' ? 'Lock Teacher Mode' : 'Teacher Mode (Mrs. P)';
 
@@ -2555,11 +3031,26 @@
         toolbar.classList.add('hidden');
       }
 
-      // Teacher-only exports, submission editing & roster editing controls
       const isTeacher = canExportData();
       const editMachineDescBtn = document.getElementById('edit-machine-desc-toggle-btn');
+      const editStep1DescBtn = document.getElementById('edit-step1-desc-toggle-btn');
+      const edit3DRulesBtn = document.getElementById('edit-3d-rules-toggle-btn');
+      const editLaserRulesBtn = document.getElementById('edit-laser-rules-toggle-btn');
+      const step4BackBtn = document.getElementById('step4-teacher-back-btn');
+
       if (editMachineDescBtn) editMachineDescBtn.classList.toggle('hidden', !canManageQueue());
       if (!canManageQueue()) toggleMachineDescEditor(false);
+      if (editStep1DescBtn) editStep1DescBtn.classList.toggle('hidden', !isTeacher);
+      if (edit3DRulesBtn) edit3DRulesBtn.classList.toggle('hidden', !isTeacher);
+      if (editLaserRulesBtn) editLaserRulesBtn.classList.toggle('hidden', !isTeacher);
+      if (step4BackBtn) step4BackBtn.classList.toggle('hidden', !isTeacher);
+
+      if (!isTeacher) {
+        toggleStep1DescEditor(false);
+        toggle3DRulesEditor(false);
+        toggleLaserRulesEditor(false);
+      }
+
       if (queueExportBtn) queueExportBtn.classList.toggle('hidden', !isTeacher);
       if (subExportControls) subExportControls.classList.toggle('hidden', !isTeacher);
       if (subActionsTh) subActionsTh.classList.toggle('hidden', !canEditSubmissions());
@@ -2707,20 +3198,84 @@
     }
 
     // =========================================================================
-    // TEACHER MODE: EDIT SUBMISSION MODAL
+    // TEACHER MODE: EDIT SUBMISSION MODAL & TIMESTAMP HELPERS
     // =========================================================================
+    function formatDateLabel(dateObj) {
+      if (!(dateObj instanceof Date) || Number.isNaN(dateObj.getTime())) return '';
+      return dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    function formatDateTimeDisplay(dateObj) {
+      if (!(dateObj instanceof Date) || Number.isNaN(dateObj.getTime())) return '';
+      const datePart = formatDateLabel(dateObj);
+      const timePart = dateObj.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      return `${datePart} • ${timePart}`;
+    }
+
+    function formatEntryTimestamp(item) {
+      if (!item) return '—';
+      if (item.submittedAtMs && Number.isFinite(Number(item.submittedAtMs)) && Number(item.submittedAtMs) > 100000000000) {
+        return formatDateTimeDisplay(new Date(Number(item.submittedAtMs)));
+      }
+      const raw = String(item.timestamp || '').trim();
+      if (!raw) return '—';
+      if (raw.includes('•')) return raw;
+      return `${formatDateLabel(new Date())} • ${raw}`;
+    }
+
+    function parseTimestampPartsForInputs(item) {
+      let targetDate = new Date();
+      if (item && item.submittedAtMs && Number.isFinite(Number(item.submittedAtMs)) && Number(item.submittedAtMs) > 100000000000) {
+        targetDate = new Date(Number(item.submittedAtMs));
+      } else if (item && item.timestamp) {
+        const raw = String(item.timestamp).trim();
+        const parts = raw.split('•').map((p) => p.trim());
+        const timeStr = parts.length > 1 ? parts[1] : parts[0];
+        if (parts.length > 1) {
+          const parsedDate = new Date(parts[0]);
+          if (!Number.isNaN(parsedDate.getTime())) {
+            targetDate = parsedDate;
+          }
+        }
+        const timeMatch = timeStr.match(/(\d{1,2}):(\d{2})\s*(AM|PM)?/i);
+        if (timeMatch) {
+          let hours = parseInt(timeMatch[1], 10);
+          const mins = parseInt(timeMatch[2], 10);
+          const mer = (timeMatch[3] || '').toUpperCase();
+          if (mer === 'PM' && hours < 12) hours += 12;
+          if (mer === 'AM' && hours === 12) hours = 0;
+          targetDate.setHours(hours, mins, 0, 0);
+        }
+      }
+
+      const yyyy = targetDate.getFullYear();
+      const mm = String(targetDate.getMonth() + 1).padStart(2, '0');
+      const dd = String(targetDate.getDate()).padStart(2, '0');
+      const hh = String(targetDate.getHours()).padStart(2, '0');
+      const min = String(targetDate.getMinutes()).padStart(2, '0');
+
+      return {
+        dateVal: `${yyyy}-${mm}-${dd}`,
+        timeVal: `${hh}:${min}`
+      };
+    }
+
     function openEditSubmissionModal(id) {
       if (!canEditSubmissions()) return;
       const item = queueItems.find((i) => i.id === id);
       if (!item) return;
 
+      const { dateVal, timeVal } = parseTimestampPartsForInputs(item);
+
       document.getElementById('edit-sub-id').value = item.id;
-      document.getElementById('edit-sub-subtitle').textContent = `Editing entry submitted at ${item.timestamp || 'unknown time'}`;
+      document.getElementById('edit-sub-subtitle').textContent = `Editing entry submitted ${formatEntryTimestamp(item)}`;
       document.getElementById('edit-sub-student-id').value = item.studentId || '';
       document.getElementById('edit-sub-student-name').value = item.studentName || '';
       document.getElementById('edit-sub-process').value = item.process || '3D printing';
       document.getElementById('edit-sub-duration').value = item.duration || '';
       document.getElementById('edit-sub-status').value = item.status || 'Waiting';
+      document.getElementById('edit-sub-date').value = dateVal;
+      document.getElementById('edit-sub-time').value = timeVal;
       document.getElementById('edit-sub-filament').value = item.filament || '';
       document.getElementById('edit-sub-filament-amount').value = item.filamentAmount || '';
       document.getElementById('edit-sub-description').value = item.description || '';
@@ -2810,6 +3365,8 @@
       const machine = document.getElementById('edit-sub-machine').value;
       const duration = (document.getElementById('edit-sub-duration').value || '').trim();
       const status = document.getElementById('edit-sub-status').value;
+      const dateInputVal = (document.getElementById('edit-sub-date').value || '').trim();
+      const timeInputVal = (document.getElementById('edit-sub-time').value || '').trim();
       const filament = (document.getElementById('edit-sub-filament').value || '').trim();
       const filamentAmount = (document.getElementById('edit-sub-filament-amount').value || '').trim();
       const description = (document.getElementById('edit-sub-description').value || '').trim();
@@ -2838,6 +3395,18 @@
 
       errorEl.classList.add('hidden');
 
+      let updatedTimestamp = formatEntryTimestamp(item);
+      let updatedSubmittedAtMs = item.submittedAtMs || Date.now();
+      if (dateInputVal) {
+        const [yr, mo, dy] = dateInputVal.split('-').map(Number);
+        const [hr, mn] = (timeInputVal || '12:00').split(':').map(Number);
+        const composedDate = new Date(yr, (mo || 1) - 1, dy || 1, hr || 0, mn || 0, 0, 0);
+        if (!Number.isNaN(composedDate.getTime())) {
+          updatedTimestamp = formatDateTimeDisplay(composedDate);
+          updatedSubmittedAtMs = composedDate.getTime();
+        }
+      }
+
       const rosterMatch = rosterList.find((r) => String(r.id).trim() === studentId);
       const updatedPatch = {
         studentId,
@@ -2848,6 +3417,8 @@
         machine,
         duration,
         status,
+        timestamp: updatedTimestamp,
+        submittedAtMs: updatedSubmittedAtMs,
         filament: process === '3D printing' ? filament : '',
         filamentAmount: process === '3D printing' ? filamentAmount : '',
         description,
@@ -2994,21 +3565,33 @@
     }
 
     function goToStep1() {
+      clearConfirmAutoResetTimer();
       updateStepperUI(1);
       showFormPanel('step-1-panel');
     }
 
     function goToStep2() {
-      let valid = true;
-      if (!formState.studentId) {
-        document.getElementById('error-student-id').classList.remove('hidden');
-        valid = false;
+      clearConfirmAutoResetTimer();
+      const teacherBypass = canEditSubmissions();
+
+      if (teacherBypass) {
+        document.getElementById('error-student-id').classList.add('hidden');
+        document.getElementById('error-process').classList.add('hidden');
+        if (!formState.process) {
+          selectProcess('3D printing');
+        }
+      } else {
+        let valid = true;
+        if (!formState.studentId) {
+          document.getElementById('error-student-id').classList.remove('hidden');
+          valid = false;
+        }
+        if (!formState.process) {
+          document.getElementById('error-process').classList.remove('hidden');
+          valid = false;
+        }
+        if (!valid) return;
       }
-      if (!formState.process) {
-        document.getElementById('error-process').classList.remove('hidden');
-        valid = false;
-      }
-      if (!valid) return;
 
       const grid3d = document.getElementById('machine-grid-3d');
       const gridLaser = document.getElementById('machine-grid-laser');
@@ -3197,58 +3780,74 @@
     }
 
     function goToStep3() {
-      let valid = true;
+      clearConfirmAutoResetTimer();
+      const teacherBypass = canEditSubmissions();
 
-      if (!formState.machine) {
-        document.getElementById('error-machine').classList.remove('hidden');
-        valid = false;
-      }
-
-      const durVal = (document.getElementById('duration-input').value || '').trim();
-      formState.duration = durVal;
-      if (!durVal) {
-        document.getElementById('error-duration').classList.remove('hidden');
-        valid = false;
-      }
-
+      formState.duration = (document.getElementById('duration-input').value || '').trim();
       if (formState.process === '3D printing') {
-        const matVal = (document.getElementById('filament-input').value || '').trim();
-        formState.filament = matVal;
-        if (!matVal) {
-          document.getElementById('error-filament').classList.remove('hidden');
-          valid = false;
-        }
-
-        const amountValid = validateFilamentAmountInput();
-        if (!amountValid) {
-          document.getElementById('error-filament-amount').classList.remove('hidden');
-          valid = false;
-        }
+        formState.filament = (document.getElementById('filament-input').value || '').trim();
+        formState.filamentAmount = (document.getElementById('filament-amount-input').value || '').trim();
       }
+      formState.description = (document.getElementById('description-input').value || '').trim();
 
-      const descVal = (document.getElementById('description-input').value || '').trim();
-      formState.description = descVal;
-      if (!descVal) {
-        document.getElementById('error-description').classList.remove('hidden');
-        valid = false;
-      } else {
+      if (teacherBypass) {
+        document.getElementById('error-machine').classList.add('hidden');
+        document.getElementById('error-duration').classList.add('hidden');
+        document.getElementById('error-filament').classList.add('hidden');
+        document.getElementById('error-filament-amount').classList.add('hidden');
         document.getElementById('error-description').classList.add('hidden');
-      }
+      } else {
+        let valid = true;
 
-      if (!valid) return;
+        if (!formState.machine) {
+          document.getElementById('error-machine').classList.remove('hidden');
+          valid = false;
+        }
+
+        if (!formState.duration) {
+          document.getElementById('error-duration').classList.remove('hidden');
+          valid = false;
+        }
+
+        if (formState.process === '3D printing') {
+          if (!formState.filament) {
+            document.getElementById('error-filament').classList.remove('hidden');
+            valid = false;
+          }
+
+          const amountValid = validateFilamentAmountInput();
+          if (!amountValid) {
+            document.getElementById('error-filament-amount').classList.remove('hidden');
+            valid = false;
+          }
+        }
+
+        if (!formState.description) {
+          document.getElementById('error-description').classList.remove('hidden');
+          valid = false;
+        } else {
+          document.getElementById('error-description').classList.add('hidden');
+        }
+
+        if (!valid) return;
+      }
 
       updateStepperUI(3);
       if (formState.process === '3D printing') {
+        const previewMachine = formState.machine || 'Not selected';
+        const previewMat = formState.filament || 'Not selected';
+        const previewGrams = formState.filamentAmount ? ` (${formState.filamentAmount}g)` : '';
         document.getElementById('step3a-summary-text').textContent =
-          `Machine: ${formState.machine} • Material: ${formState.filament} (${formState.filamentAmount}g)`;
+          `Machine: ${previewMachine} • Material: ${previewMat}${previewGrams}`;
         showFormPanel('step-3a-panel');
       } else {
+        const previewLaserMachine = formState.machine || 'XTOOL';
         document.getElementById('step3b-machine-subtitle').textContent =
-          `Selected Machine: ${formState.machine}`;
+          `Selected Machine: ${previewLaserMachine}`;
         document.getElementById('laser-care-statement').textContent =
-          `The ${formState.machine} is a machine to use with care and respect.`;
+          `The ${previewLaserMachine} is a machine to use with care and respect.`;
         document.getElementById('submit-laser-btn').innerHTML = `
-          Join ${escapeHtml(formState.machine)} Laser Queue
+          Join ${escapeHtml(previewLaserMachine)} Laser Queue
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
           </svg>
@@ -3472,7 +4071,6 @@
       });
 
       if (imageEntries.length > 0) {
-        // Prioritize Bambu / Orca plate or thumbnail images
         imageEntries.sort((a, b) => {
           const score = (p) => {
             const lower = p.toLowerCase();
@@ -3492,7 +4090,6 @@
         return { url: resized, label: '3MF Slicer Preview' };
       }
 
-      // Fallback: parse 3D/3dmodel.model mesh XML inside the 3MF archive
       const modelEntries = [];
       zip.forEach((relPath, entry) => {
         if (!entry.dir && /\.model$/i.test(relPath)) {
@@ -3560,7 +4157,6 @@
         return { url: resized, label: 'G-code Slicer Preview' };
       }
 
-      // Fallback: draw 2.5D toolpath from G0/G1 extrusion moves
       const text = file.size <= 4 * 1024 * 1024 ? await file.text() : headerSlice;
       const toolpathUrl = renderGcodeToolpathPreview(text);
       return toolpathUrl ? { url: toolpathUrl, label: 'G-code Toolpath Preview' } : null;
@@ -3642,7 +4238,6 @@
       const triCount = view.getUint32(80, true);
       const expectedBinarySize = 84 + triCount * 50;
 
-      // Binary STL
       if (triCount > 0 && expectedBinarySize === arrayBuffer.byteLength) {
         const step = triCount > 60000 ? Math.ceil(triCount / 60000) : 1;
         const outCount = Math.ceil(triCount / step);
@@ -3657,7 +4252,6 @@
         return positions;
       }
 
-      // ASCII STL fallback
       const text = new TextDecoder('utf-8').decode(arrayBuffer);
       const regex = /vertex\s+([-+]?\d*\.?\d+(?:[eE][-+]?\d+)?)\s+([-+]?\d*\.?\d+(?:[eE][-+]?\d+)?)\s+([-+]?\d*\.?\d+(?:[eE][-+]?\d+)?)/g;
       const coords = [];
@@ -3688,127 +4282,191 @@
             return rawIdx < 0 ? verts.length + rawIdx : rawIdx - 1;
           });
           for (let k = 1; k < idxs.length - 1; k++) {
-            const a = verts[idxs[0]];
-            const b = verts[idxs[k]];
-            const c = verts[idxs[k + 1]];
-            if (a && b && c) {
-              coords.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
+            const v0 = verts[idxs[0]];
+            const v1 = verts[idxs[k]];
+            const v2 = verts[idxs[k + 1]];
+            if (v0 && v1 && v2) {
+              coords.push(v0[0], v0[1], v0[2], v1[0], v1[1], v1[2], v2[0], v2[1], v2[2]);
             }
           }
-          if (coords.length >= 540000) break;
         }
       }
       return coords.length >= 9 ? new Float32Array(coords) : null;
     }
 
     function renderMeshPreview(positions) {
-      if (typeof THREE !== 'undefined') {
-        try {
-          const width = 360;
-          const height = 270;
-          const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
-          renderer.setSize(width, height);
-          renderer.setClearColor(0x0f172a, 1);
+      if (typeof THREE === 'undefined') return '';
 
-          const scene = new THREE.Scene();
-          const geometry = new THREE.BufferGeometry();
-          geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-          geometry.computeVertexNormals();
-          geometry.computeBoundingBox();
+      const width = 360;
+      const height = 270;
+      const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+      renderer.setSize(width, height);
+      renderer.setClearColor(0x0f172a, 1);
 
-          const box = geometry.boundingBox;
-          const center = new THREE.Vector3();
-          const size = new THREE.Vector3();
-          box.getCenter(center);
-          box.getSize(size);
+      const scene = new THREE.Scene();
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      geometry.computeVertexNormals();
+      geometry.computeBoundingBox();
 
-          geometry.translate(-center.x, -center.y, -center.z);
-          const maxDim = Math.max(size.x, size.y, size.z, 0.001);
-          const scale = 2.0 / maxDim;
-          geometry.scale(scale, scale, scale);
+      const bbox = geometry.boundingBox;
+      const center = new THREE.Vector3();
+      const size = new THREE.Vector3();
+      bbox.getCenter(center);
+      bbox.getSize(size);
+      geometry.translate(-center.x, -center.y, -center.z);
 
-          const material = new THREE.MeshStandardMaterial({
-            color: 0x6366f1,
-            roughness: 0.42,
-            metalness: 0.12,
-            side: THREE.DoubleSide
-          });
-          const mesh = new THREE.Mesh(geometry, material);
-          mesh.rotation.x = -Math.PI / 2;
-          scene.add(mesh);
+      const maxDim = Math.max(size.x, size.y, size.z, 0.001);
+      const scale = 1.65 / maxDim;
 
-          scene.add(new THREE.AmbientLight(0xffffff, 0.65));
-          const keyLight = new THREE.DirectionalLight(0xffffff, 0.95);
-          keyLight.position.set(3, 5, 4);
-          scene.add(keyLight);
-          const fillLight = new THREE.DirectionalLight(0x93c5fd, 0.45);
-          fillLight.position.set(-4, -2, -3);
-          scene.add(fillLight);
+      const material = new THREE.MeshStandardMaterial({
+        color: 0x6366f1,
+        roughness: 0.42,
+        metalness: 0.12,
+        side: THREE.DoubleSide
+      });
 
-          const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 100);
-          camera.position.set(2.5, 2.1, 2.7);
-          camera.lookAt(0, 0, 0);
+      const mesh = new THREE.Mesh(geometry, material);
+      mesh.scale.setScalar(scale);
+      mesh.rotation.x = -Math.PI / 2;
+      scene.add(mesh);
 
-          renderer.render(scene, camera);
-          const dataUrl = renderer.domElement.toDataURL('image/jpeg', 0.85);
+      const ambient = new THREE.AmbientLight(0xffffff, 0.65);
+      scene.add(ambient);
+      const dirLight1 = new THREE.DirectionalLight(0xffffff, 0.85);
+      dirLight1.position.set(2.5, 4, 3);
+      scene.add(dirLight1);
+      const dirLight2 = new THREE.DirectionalLight(0x93c5fd, 0.4);
+      dirLight2.position.set(-3, -1, -2);
+      scene.add(dirLight2);
 
-          geometry.dispose();
-          material.dispose();
-          renderer.dispose();
-          return dataUrl;
-        } catch (err) {
-          console.warn('WebGL 3D preview unavailable, using 2D fallback:', err);
+      const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 100);
+      camera.position.set(2.1, 1.65, 2.3);
+      camera.lookAt(0, 0, 0);
+
+      renderer.render(scene, camera);
+      const dataUrl = renderer.domElement.toDataURL('image/jpeg', 0.85);
+
+      geometry.dispose();
+      material.dispose();
+      renderer.dispose();
+
+      return dataUrl;
+    }
+
+    function goBackFromConfirmation() {
+      clearConfirmAutoResetTimer();
+      updateStepperUI(3);
+      if (formState.process === 'Laser cutting') {
+        showFormPanel('step-3b-panel');
+      } else {
+        showFormPanel('step-3a-panel');
+      }
+    }
+
+    function clearConfirmAutoResetTimer() {
+      if (confirmRedirectTimerId) {
+        clearTimeout(confirmRedirectTimerId);
+        confirmRedirectTimerId = null;
+      }
+      if (confirmCountdownIntervalId) {
+        clearInterval(confirmCountdownIntervalId);
+        confirmCountdownIntervalId = null;
+      }
+    }
+
+    function startConfirmAutoResetTimer() {
+      clearConfirmAutoResetTimer();
+      const banner = document.getElementById('confirm-countdown-banner');
+      const textEl = document.getElementById('confirm-countdown-text');
+
+      if (canEditSubmissions()) {
+        if (banner) banner.classList.add('hidden');
+        return;
+      }
+
+      confirmSecondsRemaining = 90;
+      if (banner) banner.classList.remove('hidden');
+      if (textEl) textEl.textContent = `Returning to Step 1 in ${confirmSecondsRemaining}s...`;
+
+      confirmCountdownIntervalId = setInterval(() => {
+        confirmSecondsRemaining = Math.max(0, confirmSecondsRemaining - 1);
+        if (textEl) {
+          textEl.textContent = `Returning to Step 1 in ${confirmSecondsRemaining}s...`;
+        }
+      }, 1000);
+
+      confirmRedirectTimerId = setTimeout(() => {
+        clearConfirmAutoResetTimer();
+        resetForm();
+      }, 90000);
+    }
+
+    function showTeacherPreviewConfirmation() {
+      lastSubmittedEntryId = null;
+      const undoBtn = document.getElementById('step4-undo-btn');
+      if (undoBtn) undoBtn.classList.add('hidden');
+
+      document.getElementById('error-3d-rules').classList.add('hidden');
+      document.getElementById('error-laser-rules').classList.add('hidden');
+
+      const procLabel = formState.process || '3D printing';
+      const machineLabel = formState.machine || 'Not selected';
+      const studentLabel = formState.studentRecord
+        ? `${formState.studentRecord.firstName} ${formState.studentRecord.lastName} (#${formState.studentId})`
+        : (formState.studentId ? `Student #${formState.studentId}` : 'Teacher Preview Mode (No Job Saved)');
+
+      document.getElementById('confirm-position').textContent = 'Preview Only';
+      document.getElementById('confirm-student').textContent = studentLabel;
+      document.getElementById('confirm-machine').textContent = `${procLabel} • ${machineLabel}`;
+      document.getElementById('confirm-duration').textContent = formState.duration || 'Not entered';
+
+      const filRow = document.getElementById('confirm-filament-row');
+      if (procLabel === '3D printing') {
+        filRow.classList.remove('hidden');
+        document.getElementById('confirm-filament').textContent =
+          formState.filament ? `${formState.filament}${formState.filamentAmount ? ` (${formState.filamentAmount}g)` : ''}` : 'Not entered';
+      } else {
+        filRow.classList.add('hidden');
+      }
+
+      const fileRow = document.getElementById('confirm-file-row');
+      if (procLabel === '3D printing' && formState.fileName) {
+        fileRow.classList.remove('hidden');
+        document.getElementById('confirm-file').textContent = formState.fileName;
+      } else {
+        fileRow.classList.add('hidden');
+      }
+
+      updateStepperUI(4);
+      showFormPanel('step-4-panel');
+      startConfirmAutoResetTimer();
+    }
+
+    function isFormMissingRequiredFields() {
+      if (!formState.studentId || !formState.process || !formState.machine || !formState.duration || !formState.description) {
+        return true;
+      }
+      if (formState.process === '3D printing') {
+        const num = Number(formState.filamentAmount);
+        if (!formState.filament || !formState.filamentAmount || !Number.isFinite(num) || num <= 0) {
+          return true;
         }
       }
-
-      // 2D Canvas Isometric Wireframe Fallback
-      const canvas = document.createElement('canvas');
-      canvas.width = 360;
-      canvas.height = 270;
-      const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#0f172a';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, minZ = Infinity, maxZ = -Infinity;
-      for (let i = 0; i < positions.length; i += 3) {
-        if (positions[i] < minX) minX = positions[i];
-        if (positions[i] > maxX) maxX = positions[i];
-        if (positions[i + 1] < minY) minY = positions[i + 1];
-        if (positions[i + 1] > maxY) maxY = positions[i + 1];
-        if (positions[i + 2] < minZ) minZ = positions[i + 2];
-        if (positions[i + 2] > maxZ) maxZ = positions[i + 2];
-      }
-
-      const cx = (minX + maxX) / 2;
-      const cy = (minY + maxY) / 2;
-      const cz = (minZ + maxZ) / 2;
-      const scale = 150 / Math.max(maxX - minX, maxY - minY, maxZ - minZ, 1);
-
-      const proj = (x, y, z) => {
-        const rx = (x - cx) * scale;
-        const ry = (y - cy) * scale;
-        const rz = (z - cz) * scale;
-        return [canvas.width / 2 + (rx - ry) * 0.72, canvas.height / 2 + (rx + ry) * 0.36 - rz * 0.82];
-      };
-
-      ctx.strokeStyle = '#818cf8';
-      ctx.lineWidth = 0.7;
-      const triStep = positions.length > 27000 ? Math.ceil(positions.length / 27000) * 9 : 9;
-      for (let i = 0; i < positions.length; i += triStep) {
-        const [x1, y1] = proj(positions[i], positions[i + 1], positions[i + 2]);
-        const [x2, y2] = proj(positions[i + 3], positions[i + 4], positions[i + 5]);
-        const [x3, y3] = proj(positions[i + 6], positions[i + 7], positions[i + 8]);
-        ctx.beginPath();
-        ctx.moveTo(x1, y1);
-        ctx.lineTo(x2, y2);
-        ctx.lineTo(x3, y3);
-        ctx.closePath();
-        ctx.stroke();
-      }
-      return canvas.toDataURL('image/jpeg', 0.84);
+      return false;
     }
 
     function submit3DPrintForm() {
+      if (canEditSubmissions()) {
+        if (isFormMissingRequiredFields()) {
+          showTeacherPreviewConfirmation();
+          return;
+        }
+        document.getElementById('error-3d-rules').classList.add('hidden');
+        finalizeQueueSubmission();
+        return;
+      }
+
       const checked = document.getElementById('rules-3d-checkbox').checked;
       if (!checked) {
         document.getElementById('error-3d-rules').classList.remove('hidden');
@@ -3819,6 +4477,16 @@
     }
 
     function submitLaserForm() {
+      if (canEditSubmissions()) {
+        if (isFormMissingRequiredFields()) {
+          showTeacherPreviewConfirmation();
+          return;
+        }
+        document.getElementById('error-laser-rules').classList.add('hidden');
+        finalizeQueueSubmission();
+        return;
+      }
+
       const agreed = document.getElementById('laser-agree-checkbox').checked;
       if (!agreed) {
         document.getElementById('error-laser-rules').classList.remove('hidden');
@@ -3830,6 +4498,7 @@
 
     async function finalizeQueueSubmission() {
       const entryId = 'job-' + Date.now();
+      lastSubmittedEntryId = entryId;
       if (formState.fileBlobUrl) {
         sessionBlobRegistry[entryId] = {
           url: formState.fileBlobUrl,
@@ -3843,8 +4512,9 @@
         : `Student #${formState.studentId}`;
 
       const now = new Date();
-      const timestamp = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      const maxOrder = queueItems.reduce((max, item) => Math.max(max, item.order ?? 0), Date.now());
+      const timestamp = formatDateTimeDisplay(now);
+      const submittedAtMs = now.getTime();
+      const maxOrder = queueItems.reduce((max, item) => Math.max(max, item.order ?? 0), submittedAtMs);
 
       const newEntry = {
         id: entryId,
@@ -3867,6 +4537,7 @@
         status: 'Waiting',
         feedback: '',
         timestamp,
+        submittedAtMs,
         isSample: false
       };
 
@@ -3910,12 +4581,53 @@
         fileRow.classList.add('hidden');
       }
 
+      const undoBtn = document.getElementById('step4-undo-btn');
+      if (undoBtn) undoBtn.classList.remove('hidden');
+
       updateStepperUI(4);
       showFormPanel('step-4-panel');
+      startConfirmAutoResetTimer();
       showToast('Added to the Maker’s Corner Queue!', 'success');
     }
 
+    async function undoLastSubmission() {
+      clearConfirmAutoResetTimer();
+      const targetId = lastSubmittedEntryId;
+      lastSubmittedEntryId = null;
+
+      const undoBtn = document.getElementById('step4-undo-btn');
+      if (undoBtn) undoBtn.classList.add('hidden');
+
+      if (targetId) {
+        queueItems = queueItems.filter((item) => item.id !== targetId);
+        delete sessionBlobRegistry[targetId];
+        saveToLocalStorage();
+        renderAllViews();
+
+        if (db && currentUser && firestoreOps) {
+          const { doc, deleteDoc } = firestoreOps;
+          try {
+            await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'queue_items', targetId));
+          } catch (err) {
+            console.error('Error undoing submission in cloud:', err);
+          }
+        }
+      }
+
+      updateStepperUI(3);
+      if (formState.process === 'Laser cutting') {
+        showFormPanel('step-3b-panel');
+      } else {
+        showFormPanel('step-3a-panel');
+      }
+      showToast('Submission undone and removed from the queue. You can edit your details now.', 'info');
+    }
+
     function resetForm() {
+      clearConfirmAutoResetTimer();
+      lastSubmittedEntryId = null;
+      const undoBtn = document.getElementById('step4-undo-btn');
+      if (undoBtn) undoBtn.classList.add('hidden');
       formState = {
         studentId: '',
         studentRecord: null,
@@ -3997,11 +4709,9 @@
 
       const searchTerm = (document.getElementById('queue-search-input')?.value || '').trim().toLowerCase();
 
-      // Active count excludes Completed
       const activeCount = queueItems.filter((i) => i.status !== 'Completed').length;
       if (countBadge) countBadge.textContent = activeCount;
 
-      // Update active machine filter bar indicator
       const machineFilterBar = document.getElementById('queue-machine-filter-bar');
       const machineFilterLabel = document.getElementById('queue-machine-filter-label');
       if (machineFilterBar && machineFilterLabel) {
@@ -4073,7 +4783,6 @@
         };
         const statusCls = statusBadgeStyles[item.status] || statusBadgeStyles['Waiting'];
 
-        // Live-resolve roster name if student was added after submission
         const rosterMatch = rosterList.find((r) => String(r.id).trim() === String(item.studentId).trim());
         const displayName = rosterMatch ? `${rosterMatch.firstName} ${rosterMatch.lastName}` : item.studentName;
         const ftc = rosterMatch ? rosterMatch.ftcTeam : item.ftcTeam;
@@ -4115,7 +4824,7 @@
                   🧵 ${escapeHtml(item.filament)}${item.filamentAmount ? ` (${escapeHtml(item.filamentAmount)}g)` : ''}
                 </span>
               ` : ''}
-              <span class="text-slate-500 ml-auto">${escapeHtml(item.timestamp || '')}</span>
+              <span class="text-slate-400 ml-auto">${escapeHtml(formatEntryTimestamp(item))}</span>
             </div>
 
             <!-- Project Description -->
@@ -4390,7 +5099,6 @@
       const tbody = document.getElementById('submissions-table-body');
       if (!tbody) return;
 
-      // Summary metrics across all submissions
       const total = queueItems.length;
       const waiting = queueItems.filter((i) => i.status === 'Waiting').length;
       const inProgress = queueItems.filter((i) => i.status === 'In Progress').length;
@@ -4437,7 +5145,6 @@
         return true;
       });
 
-      // Attach original queue position index before sorting
       const enriched = filtered.map((item) => {
         const rosterMatch = rosterList.find((r) => String(r.id).trim() === String(item.studentId).trim());
         const displayName = rosterMatch ? `${rosterMatch.firstName} ${rosterMatch.lastName}` : item.studentName;
@@ -4455,7 +5162,7 @@
         switch (subSortColumn) {
           case 'order':
           case 'time':
-            cmp = (a.item.order ?? a.queueNum) - (b.item.order ?? b.queueNum);
+            cmp = (a.item.submittedAtMs ?? a.item.order ?? a.queueNum) - (b.item.submittedAtMs ?? b.item.order ?? b.queueNum);
             break;
           case 'student':
             cmp = String(a.displayName || '').localeCompare(String(b.displayName || ''));
@@ -4538,7 +5245,7 @@
         return `
           <tr class="hover:bg-slate-50 transition">
             <td class="py-2.5 px-2 text-center font-extrabold text-slate-500">${queueNum}</td>
-            <td class="py-2.5 px-2 text-slate-600 whitespace-nowrap">${escapeHtml(item.timestamp || '—')}</td>
+            <td class="py-2.5 px-2 text-slate-600 whitespace-nowrap">${escapeHtml(formatEntryTimestamp(item))}</td>
             <td class="py-2.5 px-2 leading-tight">
               <div class="font-extrabold text-slate-900">${escapeHtml(displayName)}</div>
               <div class="text-[10px] font-semibold text-slate-500">#${escapeHtml(item.studentId)}</div>
@@ -4653,7 +5360,7 @@
 
       const headers = [
         'Queue #',
-        'Time',
+        'Date & Time',
         'Student ID',
         'Student Name',
         'FTC Team',
@@ -4677,7 +5384,7 @@
 
         return [
           idx + 1,
-          item.timestamp || '',
+          formatEntryTimestamp(item),
           item.studentId,
           displayName,
           ftc || '',
@@ -4715,7 +5422,7 @@
 
       const headers = [
         'Queue #',
-        'Time',
+        'Date & Time',
         'Student ID',
         'Student Name',
         'FTC Team',
@@ -4740,7 +5447,7 @@
 
         const cols = [
           idx + 1,
-          item.timestamp || '',
+          formatEntryTimestamp(item),
           item.studentId,
           displayName,
           ftc || '',
@@ -4916,12 +5623,20 @@
         return;
       }
 
-      if (rosterList.some((s) => String(s.id).trim() === id)) {
+      if (rosterList.some((s) => String(s.id) === id)) {
         showToast(`Student ID #${id} is already in the roster.`, 'error');
         return;
       }
 
-      const newStudent = { id, firstName, lastName, ftcTeam, frcTeam, notes: '' };
+      const newStudent = {
+        id,
+        firstName,
+        lastName,
+        ftcTeam,
+        frcTeam,
+        notes: '',
+        rosterOrder: DEFAULT_ROSTER.length + rosterList.length
+      };
       rosterList.push(newStudent);
 
       document.getElementById('new-roster-id').value = '';
@@ -4965,10 +5680,38 @@
       showToast('Roster note saved.', 'info');
     }
 
-    function requestDeleteRosterStudent(studentId) {
+    async function clearAllRosterNotes() {
       if (!canEditRoster()) return;
-      pendingDeleteStudentId = studentId;
-      renderRosterTab();
+
+      const studentsWithNotes = rosterList.filter((s) => s.notes && String(s.notes).trim() !== '');
+      rosterList.forEach((student) => {
+        student.notes = '';
+      });
+
+      saveToLocalStorage();
+      if (formState.studentId) {
+        handleStudentIdInput(formState.studentId);
+      }
+      renderAllViews();
+
+      if (db && currentUser && firestoreOps) {
+        const { doc, setDoc } = firestoreOps;
+        try {
+          for (const student of studentsWithNotes) {
+            await setDoc(
+              doc(db, 'artifacts', appId, 'public', 'data', 'roster_students', String(student.id)),
+              { notes: '' },
+              { merge: true }
+            );
+          }
+        } catch (err) {
+          console.error('Error clearing roster notes in cloud:', err);
+          showToast('Cleared locally, but cloud sync failed.', 'error');
+          return;
+        }
+      }
+
+      showToast('All student roster notes have been erased.', 'success');
     }
 
     function cancelDeleteRosterStudent() {
